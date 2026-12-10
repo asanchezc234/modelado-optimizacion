@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Holga Gura · convierte las notas privadas (leídas de Bloque Neón) en data/tablero.json del sitio.
+"""Holgura · convierte las notas privadas (leídas de Bloque Neón) en data/tablero.json del sitio.
 
 Uso: python3 agregados.py notas_privadas.json SITIO/data/tablero.json [--estudiantes N]
 notas_privadas.json (PRIVADO, nunca va al repositorio):

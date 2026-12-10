@@ -129,10 +129,11 @@ window.crearBuzonOculto = async (ou, nombre, instruccionesHtml) => api('POST', `
   GroupTypeId: null, DueDate: null, DisplayInCalendar: false, NotificationEmail: null, IsHidden: true,
   Assessment: {ScoreDenominator: null, Rubrics: []}, DropboxType: 2, SubmissionType: 0, CompletionType: 0,
   GradeItemId: null, AllowOnlyUsersWithSpecialAccess: true});
-// Adjunta el PDF y escribe el comentario. Queda como BORRADOR (IsGraded:false): el estudiante no lo ve
-// hasta que alguien pulse «Publicar» en Bloque Neón. OJO: el comentario va como {Text, Html};
+// Adjunta el PDF y escribe el comentario. Con publicar=false queda como BORRADOR; con publicar=true
+// (IsGraded:true) se publica: SOLO para el buzón «Preparciales» (decisión del equipo, 2026-12-10).
+// La publicación por API aún no se ha visto en una corrida real: verificarla la primera noche. OJO: el comentario va como {Text, Html};
 // con {Content, Type} Bloque Neón responde 200 pero lo deja vacío.
-window.devolverPDF = async (ou, folderId, userId, pdfBlob, nombreArchivo, html, texto, puntaje = null) => {
+window.devolverPDF = async (ou, folderId, userId, pdfBlob, nombreArchivo, html, texto, puntaje = null, publicar = false) => {
   const k = localStorage['XSRF.Token'], base = `${LE}/${ou}/dropbox/folders/${folderId}/feedback/user/${userId}`;
   const r = await fetch(base + '/upload', {method: 'POST', headers: {'X-Csrf-Token': k, 'X-Upload-Content-Type': 'application/pdf',
     'X-Upload-Content-Length': String(pdfBlob.size), 'X-Upload-File-Name': nombreArchivo}});
@@ -141,8 +142,8 @@ window.devolverPDF = async (ou, folderId, userId, pdfBlob, nombreArchivo, html, 
     'Content-Range': `bytes 0-${pdfBlob.size - 1}/${pdfBlob.size}`}, body: pdfBlob});
   const fd = new FormData(); fd.append('fileKey', key); fd.append('fileName', nombreArchivo);
   const a = await fetch(base + '/attach', {method: 'POST', headers: {'X-Csrf-Token': k}, body: fd});
-  const p = await api('POST', base, {Score: puntaje, Feedback: {Text: texto, Html: html}, RubricAssessments: [], IsGraded: false, GradedSymbol: null});
+  const p = await api('POST', base, {Score: puntaje, Feedback: {Text: texto, Html: html}, RubricAssessments: [], IsGraded: publicar, GradedSymbol: null});
   const g = (await api('GET', base)).body;
   return {ok: a.ok && p.status === 200 && g.Files.some(f => f.FileName === nombreArchivo) && !!g.Feedback?.Html,
-    borrador: g.IsGraded === false, archivos: g.Files.map(f => f.FileName)};
+    publicado: g.IsGraded === true, archivos: g.Files.map(f => f.FileName)};
 };

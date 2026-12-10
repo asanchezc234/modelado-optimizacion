@@ -302,24 +302,31 @@ const AG_CARAS={
   cejas:'<path d="M60 68q7-3 13 1" stroke="#9AA1A8" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M86 63q7-5 14-1" stroke="#9AA1A8" stroke-width="3.4" fill="none" stroke-linecap="round"/>',
   boca:'<path d="M74 100q6 4 12 0" stroke="#7A3328" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
   frente:'<path d="M62 94c6-6 12-6 18-2 6-4 12-4 18 2-6 4-12 3-18 0-6 3-12 4-18 0Z" fill="#E4E6E9"/><circle cx="92" cy="78" r="10.5" fill="none" stroke="#0E2A47" stroke-width="2.4"/><path d="M102 82q8 10 4 26" stroke="#0E2A47" stroke-width="1.6" fill="none"/>'},
- holga:{n:'Holga Gura',piel:'#B9784F',sombra:'#9C6140',pelo:'#2A1810',fondo:'#6A4CE2',ropa:'#F2F4F6',
+ holgura:{n:'Holgura',piel:'#B9784F',sombra:'#9C6140',pelo:'#2A1810',fondo:'#6A4CE2',ropa:'#F2F4F6',
   deco:'<g fill="none" stroke="#ffffff66" stroke-width="3" stroke-linecap="round"><path d="M120 30a16 16 0 0 1 22 10"/><path d="M144 48a16 16 0 0 1-22 8"/></g><path d="M139 36l4 4 4-5M127 56l-5-3-3 5" stroke="#ffffff66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   cuello:'<path d="M60 120q20 14 40 0" stroke="#00A79D" stroke-width="5" fill="none"/>',
   atras:'<circle cx="80" cy="30" r="15" fill="#2A1810"/><path d="M45 72c-8 22-8 42 1 52 6 6 14 4 16-2h36c2 6 10 8 16 2 9-10 9-30 1-52Z" fill="#2A1810"/>',
   pelo2:'<path d="M46 76c-2-26 14-42 34-42s36 16 34 42c-8-14-20-22-34-24-8 10-20 18-34 24Z" fill="#2A1810"/>',
   frente:'<circle cx="47" cy="92" r="3.6" fill="#F2A900"/><circle cx="113" cy="92" r="3.6" fill="#F2A900"/><path d="M60 67q7-4 13 0M86 67q7-4 13 0" stroke="#2A1810" stroke-width="3" fill="none" stroke-linecap="round"/>',
-  cejas:' '}};
+  cejas:' '},
+ ana:{n:'Ana Lisis',piel:'#EDB991',sombra:'#CF9A70',pelo:'#5A2E1F',fondo:'#D9705E',ropa:'#0E2A47',
+  deco:'<g fill="#ffffff59"><rect x="110" y="24" width="44" height="6" rx="3"/><rect x="116" y="34" width="32" height="6" rx="3"/><rect x="121" y="44" width="22" height="6" rx="3"/><rect x="126" y="54" width="12" height="6" rx="3"/></g><path d="M132 18v46" stroke="#ffffffa6" stroke-width="2"/><text x="127" y="104" font-family="Georgia,serif" font-size="24" fill="#ffffff80">Δ</text>',
+  cuello:'<path d="M64 121l16 12 16-12" stroke="#00A79D" stroke-width="4" fill="none" stroke-linejoin="round"/>',
+  atras:'<path d="M38 82c0-30 18-50 42-50s42 20 42 50v24c0 8-6 12-12 12H50c-6 0-12-4-12-12Z" fill="#5A2E1F"/>',
+  pelo2:'<path d="M44 88C40 54 56 34 80 34s40 20 36 54c-3-12-6-20-10-26-10 2-42 2-52 0-4 6-7 14-10 26Z" fill="#5A2E1F"/><path d="M40 74c4-3 10-3 14 1v35c-5 3-11 2-14-2ZM120 74c-4-3-10-3-14 1v35c5 3 11 2 14-2Z" fill="#5A2E1F"/><path d="M66 42q14-6 30 0" stroke="#7A4430" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>',
+  frente:'<path d="M57 52l-16-14" stroke="#F2A900" stroke-width="4.5" stroke-linecap="round"/><path d="M41 38l-3-3" stroke="#3A2A20" stroke-width="4.5" stroke-linecap="round"/>'}};
 
-const AGR=[['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>','Nada visible sin una persona','Notas, comentarios y cuestionarios quedan ocultos hasta que alguien del equipo los revisa y los publica.'],
+const AGR=[['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>','Nada visible sin una persona','Notas, comentarios y cuestionarios quedan ocultos hasta que alguien del equipo los revisa y los publica. La única excepción es la devolución de los preparciales, que Julián publica en el buzón.'],
  ['<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>','Las rúbricas del curso','Califican con los mismos criterios del equipo docente, y cada comentario dice en qué criterio se perdieron los puntos.'],
  ['<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>','Datos protegidos','Este sitio solo muestra promedios. Lo individual se abre con el código y la clave de cada estudiante, o con la clave del equipo.'],
+ ['<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l4.5-6"/><path d="M3 18h18"/>','Cuentan sus tokens','Cada corrida queda registrada con los tokens estimados que gastó, y Ana Lisis los suma en el resumen de cada lunes.'],
  ['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="m15 17 2 2 4-4"/>','El equipo tiene la última palabra','Cualquier nota se puede revisar y corregir, antes y después de publicarla.']];
 const GH='https://github.com/asanchezc234/modelado-optimizacion/tree/main/';
 function carpeta(a){const c=a.carpeta;const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
  return c?`<div class="agf"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>${esc(c.desc||'Instrucciones, horario y scripts del agente.')}</small></div><div class="agfa"><a class="btn line sm" href="${GH}${c.ver}" target="_blank" rel="noopener">Abrir carpeta</a><a class="btn sm" href="${c.zip}" download>Descargar (.zip)</a></div></div>`:`<div class="agf off"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>En preparación: aquí vas a poder abrir sus instrucciones y descargar su carpeta.</small></div></div>`}
 function agentes(){const G=O.AGENTES||[];
  $('#agFaces').innerHTML=G.map((a,i)=>`<span class="af af${i}">${cara(AG_CARAS[a.k],'h'+i)}<b>${esc(a.n)}</b></span>`).join('');
- $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div></dl><p class="agd">${esc(a.det)}</p>${carpeta(a)}</div></article>`).join('');
+ $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div><div><dt>Tokens</dt><dd>${esc(a.tok||'Cuenta los tokens que gasta en cada corrida.')}</dd></div></dl><p class="agd">${esc(a.det)}</p>${carpeta(a)}</div></article>`).join('');
  $('#agRules').innerHTML=AGR.map(([ic,t,d])=>`<div><i>${icS(ic)}</i><h3>${t}</h3><p>${d}</p></div>`).join('')}
 async function equipo(){
  const lk=[['#seguimiento','Seguimiento de estudiantes','Intentos de preparciales y cuestionarios personalizados por estudiante.','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],

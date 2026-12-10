@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=20261210i">
+<link rel="stylesheet" href="assets/site.css?v=20261210j">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='6' fill='%2300A79D'/%3E%3Cpath d='M9 33V17l10-8 16 5-2 19Z' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='35' cy='14' r='4' fill='%23F2A900'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -102,7 +102,8 @@
   <div><span class="ags ok">Probado</span><b>Calificación con notas ocultas</b><p>Lab de implementación 1 calificado en dos secciones de prueba, y subida de notas ocultas con comentarios probada en Bloque Neón.</p></div>
   <div><span class="ags ok">Probado</span><b>Cuestionarios personalizados</b><p>31 cuestionarios del Lab de implementación 1, uno por estudiante, creados y ocultos hasta que el equipo los active.</p></div>
   <div><span class="ags prep">En preparación</span><b>Corrección diaria de preparciales</b><p>La corrección, los resultados cifrados y la devolución del PDF comentado en Bloque Neón ya se probaron; falta programarla cada noche con la cuenta del curso.</p></div>
-  <div><span class="ags prep">En preparación</span><b>Sitio al día con Bloque Neón</b><p>Las instrucciones y los scripts de Holga están listos; falta correrla contra Bloque Neón. Hoy las cifras se actualizan a mano, solo en promedios.</p></div>
+  <div><span class="ags prep">En preparación</span><b>Sitio al día con Bloque Neón</b><p>Las instrucciones y los scripts de Holgura están listos; falta correrla contra Bloque Neón. Hoy las cifras se actualizan a mano, solo en promedios.</p></div>
+  <div><span class="ags prep">En preparación</span><b>Resumen de cada lunes</b><p>Ana Lisis ya calcula las cifras de la semana con datos de ejemplo: complementarias, preparciales, tokens y la nota de cada agente. Falta conectar el correo del curso.</p></div>
  </div></div></section>
 </section>
 
@@ -149,7 +150,7 @@
   <li><i></i><b>Resuelve</b><span>Abre un problema y resuélvelo como en el parcial. El cronómetro te ayuda a medir el tiempo.</span></li>
   <li><i></i><b>Marca tu hoja</b><span>En la primera hoja escribe el nombre del problema, tu código y una clave de 6 letras o números que tú inventes.</span></li>
   <li><i></i><b>Sube tu intento</b><span>Sube la foto, el PDF o el Word <span id="buzon"></span>.</span></li>
-  <li><i></i><b>Revisa tu nota</b><span>Después de las 8:00 p. m. mira tu nota, los comentarios y la solución en <a href="#resultados">Resultados</a>.</span></li>
+  <li><i></i><b>Revisa tu nota</b><span>Después de las 8:00 p. m. mira tu nota, los comentarios y la solución en <a href="#resultados">Resultados</a>, y tu PDF comentado en el buzón.</span></li>
  </ol></div></section>
  <section class="band white"><div class="in"><div class="segw"><div class="seg" id="prepTabs" role="group" aria-label="Preparcial"></div></div><div id="prepBody"></div></div></section>
 </section>
@@ -189,13 +190,14 @@
 </section>
 <!-- AGENTES -->
 <section class="view" id="v-agentes" data-team hidden>
- <div class="aghero"><div class="in"><div class="agtx"><span class="kick">Agentes del curso</span><h1>Cuatro agentes, un mismo equipo</h1><p>Trabajan con el equipo docente dentro de Bloque Neón: corrigen, preguntan y mantienen todo al día. Nada de lo que hacen se publica sin que una persona del equipo lo revise.</p></div><div class="agfaces" id="agFaces" aria-hidden="true"></div></div></div>
+ <div class="aghero"><div class="in"><div class="agtx"><span class="kick">Agentes del curso</span><h1>Cinco agentes, un mismo equipo</h1><p>Trabajan con el equipo docente dentro de Bloque Neón: corrigen, preguntan, mantienen todo al día y cada lunes rinden cuentas. Las notas y los cuestionarios no se publican sin que una persona del equipo los revise; la única excepción es la devolución de los preparciales.</p></div><div class="agfaces" id="agFaces" aria-hidden="true"></div></div></div>
  <section class="band white"><div class="in"><div class="agl" id="agList"></div></div></section>
- <section class="band teal"><div class="in"><h2 class="h2">Cómo trabajan juntos</h2><ol class="flow">
+ <section class="band teal"><div class="in"><h2 class="h2">Cómo trabajan juntos</h2><ol class="flow f5">
   <li><i></i><b>Entregas</b><span>Los estudiantes entregan en Bloque Neón, como siempre.</span></li>
   <li><i></i><b>Corrección</b><span>Simón, Julián y Dualberto corrigen y preguntan con las rúbricas del curso.</span></li>
-  <li><i></i><b>Revisión</b><span>Todo queda oculto hasta que el asistente o el profesor lo revisa y decide publicarlo.</span></li>
-  <li><i></i><b>Publicación</b><span>El estudiante ve su nota y los comentarios; Holga actualiza el sitio con los promedios.</span></li>
+  <li><i></i><b>Revisión</b><span>Notas y cuestionarios quedan ocultos hasta que el asistente o el profesor los revisa y decide publicarlos. Solo la devolución de los preparciales se publica sola.</span></li>
+  <li><i></i><b>Publicación</b><span>El estudiante ve su nota y los comentarios; Holgura actualiza el sitio con los promedios.</span></li>
+  <li><i></i><b>Resumen</b><span>Cada lunes Ana Lisis resume la semana para el equipo, suma los tokens y califica a cada agente.</span></li>
  </ol></div></section>
  <section class="band gray"><div class="in"><h2 class="h2">Reglas que siguen todos</h2><div class="agr" id="agRules"></div></div></section>
 </section>
@@ -227,7 +229,7 @@
  <div class="pdB" id="pdB" role="tabpanel"></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/datos.js?v=20261210i"></script>
-<script src="assets/app.js?v=20261210i"></script>
+<script src="assets/datos.js?v=20261210j"></script>
+<script src="assets/app.js?v=20261210j"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 - **Cuándo:** todos los días a las 8:00 p. m., hora de Bogotá (cron `0 20 * * *`, zona `America/Bogota`).
 - **Dónde corre:** la app de escritorio de Claude de la cuenta del curso, con el computador encendido y la sesión de Bloque Neón iniciada en su navegador integrado.
-- **Skill que usa:** `julian` (esta carpeta). Después corre Holga Gura (8:45 p. m.), que publica los resultados cifrados en el sitio.
+- **Skill que usa:** `julian` (esta carpeta). Después corre Holgura (8:45 p. m.), que publica los resultados cifrados en el sitio.
 
 ## Texto de la tarea (copiar tal cual)
 

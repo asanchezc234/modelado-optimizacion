@@ -944,3 +944,22 @@ body:not(.r-est) [data-only="est"],body:not(.r-team) [data-only="team"],body:not
  .eqg.five{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.opt .or{animation:none;stroke-dashoffset:0}.opt .ot .op{animation:none;opacity:0}}
 .rslot:empty{display:none}
+/* Ronda 3b: cinco agentes */
+.agfaces{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px;max-width:480px}
+.af{grid-column:span 2}.af3{grid-column:2/span 2}.af1,.af3{margin-top:0}
+.af1{animation-delay:-1.2s}.af2{animation-delay:-2.4s}.af3{animation-delay:-3.6s}.af4{animation-delay:-4.8s}
+.af4 .ey,.agc:nth-child(5) .ey,.eqm:nth-child(5) .ey{animation-delay:3.5s}
+.flow.f5{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.flow.f5:before,.flow.f5:after{left:10%}.flow.f5:before{right:10%}.flow.f5.in:after{width:80%}
+.flow.in li:nth-child(5){transition-delay:1s}
+.agr{grid-template-columns:repeat(6,minmax(0,1fr))}.agr>div{grid-column:span 2}.agr>div:nth-child(n+4){grid-column:span 3}
+.obst{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+@media(max-width:1000px){
+ .agfaces{grid-template-columns:repeat(5,minmax(0,1fr));max-width:720px}.af,.af3{grid-column:auto}
+ .agr{grid-template-columns:repeat(2,minmax(0,1fr))}.agr>div,.agr>div:nth-child(n+4){grid-column:auto}.agr>div:last-child{grid-column:1/-1}
+ .obst{grid-template-columns:repeat(2,minmax(0,1fr))}.obst>div:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.flow.f5{grid-template-columns:minmax(0,1fr);gap:26px}.flow.f5:before,.flow.f5:after{display:none}.flow.f5 li{display:grid;grid-template-columns:54px 1fr;column-gap:18px;text-align:left;padding:0}.flow.f5 li i{grid-row:1/3;margin:0}}
+@media(max-width:620px){
+ .agfaces{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 10px;max-width:360px}.af{grid-column:span 2}.af3{grid-column:2/span 2}
+ .agr,.obst{grid-template-columns:minmax(0,1fr)}.agr>div:last-child,.obst>div:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.flow.f5:after{width:80%}}

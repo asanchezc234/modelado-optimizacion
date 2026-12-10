@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Holga Gura · revisión obligatoria ANTES de cada commit/push al repositorio público del sitio.
+"""Holgura · revisión obligatoria ANTES de cada commit/push al repositorio público del sitio.
 
 Uso: python3 revisar_privacidad.py RUTA_DEL_REPOSITORIO   (sale con código 1 si encuentra algo)
 Busca en todos los archivos de texto: códigos de estudiante (20 + 7 dígitos), correos, logins de
