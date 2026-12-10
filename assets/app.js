@@ -1,4 +1,5 @@
 {
+if(location.protocol==='http:'&&/github\.io$/.test(location.hostname))location.replace('https:'+location.href.slice(5));
 const O=window.OPTI,P=O.P,TEMAS=O.TEMAS;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,7 +31,7 @@ const done=()=>T.acts.filter(a=>a.done);
 /* ---------- Sesión ---------- */
 let ses=store.get('opti.ses');let profKey=null,LLAVE=null,RES=[],RES_META={};
 function setWho(){const w=$('#who');$$('[data-lock]').forEach(e=>e.hidden=!!ses);$('#navSeg').hidden=!(ses&&ses.rol==='prof'&&profKey);
- if(!ses){w.innerHTML='<a class="ob" href="#ingresar" style="min-height:40px">Ingresar</a>';return}
+ if(!ses){w.innerHTML='<a class="btn-in" href="#ingresar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Ingresar</span></a>';return}
  w.innerHTML=ses.rol==='prof'?`<span class="pill prof">Equipo docente</span><button class="lk" id="out">Salir</button>`:`<span class="pill">${esc(ses.nombre||('Código '+ses.codigo))}</span><button class="lk" id="out">Salir</button>`;
  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;store.del('opti.ses');setWho();location.hash='#inicio'}}
 function logEv(tipo,id){if(!ses||ses.rol!=='est')return;const l=store.get('opti.log')||[];l.push({t:Date.now(),tipo,id});store.set('opti.log',l.slice(-400))}
@@ -45,7 +46,9 @@ async function crearLlave(u,pw){const kp=await crypto.subtle.generateKey({name:'
  const pub=await crypto.subtle.exportKey('raw',kp.publicKey),pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey);
  return{v:2,curva:'P-256',pub:b64(pub),usuarios:[await envolver(u,pw,pk)]}}
 let PKRAW=null;
-async function abrirLlave(u,pw){const e=(LLAVE.usuarios||[]).find(x=>x.u===u);if(!e)throw 0;const k=await pbkdf(u+'|'+pw,ub64(e.salt),310000,['decrypt']);PKRAW=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.wpk));return crypto.subtle.importKey('pkcs8',PKRAW,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits'])}
+async function abrirLlave(u,pw){const e=(LLAVE.usuarios||[]).find(x=>x.u===u);if(!e)throw 0;const k=await pbkdf(u+'|'+pw,ub64(e.salt),310000,['decrypt']);PKRAW=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.wpk));try{return await crypto.subtle.importKey('pkcs8',PKRAW,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits'])}catch(x){const y=new Error('import');y.claveOk=true;throw y}}
+const normTxt=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'');
+const cargarLlave=()=>getJSON('data/llave.json?v='+Date.now()).then(k=>k&&k.pub&&k.usuarios?k:null);
 async function abrirSobre(env){const eph=await crypto.subtle.importKey('raw',ub64(env.eph),{name:'ECDH',namedCurve:'P-256'},false,[]);
  const bits=await crypto.subtle.deriveBits({name:'ECDH',public:eph},profKey,256);const hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode('opti-iind2501'),info:enc.encode('equipo')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -171,8 +174,17 @@ $('#fTema').innerHTML='<option value="">Todos</option>'+TEMAS.map((t,i)=>`<optio
 $('#dlgX').addEventListener('click',closeP);$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeP()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 $('#fEst').addEventListener('submit',e=>{e.preventDefault();const c=$('#eCod').value.trim();if(!/^\d{6,12}$/.test(c)){$('#eErr').textContent='Escribe tu código de estudiante (solo números).';return}
  ses={rol:'est',codigo:c,nombre:$('#eName').value.trim().slice(0,40)};store.set('opti.ses',ses);logEv('ingreso','');toast('Bienvenido');after()});
-$('#fProf').addEventListener('submit',async e=>{e.preventDefault();const er=$('#pErr');if(!LLAVE){er.textContent='El equipo aún no ha creado la clave.';return}er.textContent='Verificando…';
- try{profKey=await abrirLlave($('#pUser').value.trim(),$('#pKey').value);ses={rol:'prof',u:$('#pUser').value.trim()};store.set('opti.ses',{rol:'prof'});$('#pKey').value='';er.textContent='';toast('Bienvenido, equipo');after()}catch(x){er.textContent='Clave incorrecta.'}});
+$('#fProf').addEventListener('submit',async e=>{e.preventDefault();const er=$('#pErr'),bt=$('#fProf button[type=submit]')||$('#fProf .btn');
+ if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){er.textContent='Abriendo la versión segura de la página…';location.replace('https://'+location.host+location.pathname+'#ingresar');return}
+ if(!LLAVE){er.textContent='Cargando la llave del equipo…';LLAVE=await cargarLlave();if(!LLAVE){er.textContent='No se pudo cargar la llave del equipo. Recarga la página.';return}}
+ er.textContent='Verificando…';if(bt)bt.disabled=true;
+ const u=normTxt($('#pUser').value),pw=$('#pKey').value,cands=[...new Set([pw,pw.trim(),normTxt(pw)])].filter(Boolean);
+ const users=[...LLAVE.usuarios].sort((a,b)=>(b.u===u)-(a.u===u));let ok=null,uOk=null,soloImport=false,otro='';
+ for(const ent of users){for(const c of cands){try{ok=await abrirLlave(ent.u,c);uOk=ent.u;break}catch(x){if(x&&x.claveOk){soloImport=true;uOk=ent.u;break}if(x&&x.name&&x.name!=='OperationError')otro=x.name}}if(ok||soloImport)break}
+ if(bt)bt.disabled=false;
+ if(ok||soloImport){profKey=ok;ses={rol:'prof',u:uOk};store.set('opti.ses',{rol:'prof'});$('#pKey').value='';er.textContent='';toast(soloImport?'Bienvenido, equipo (este navegador no abre el seguimiento cifrado)':'Bienvenido, equipo');after();return}
+ er.textContent=otro?('Este navegador no pudo verificar la clave ('+otro+'). Prueba con Chrome actualizado.'):'Clave incorrecta. Usa «Mostrar» para revisar lo que escribiste.'});
+$('#pShow')&&$('#pShow').addEventListener('click',()=>{const k=$('#pKey'),v=k.type==='password';k.type=v?'text':'password';$('#pShow').textContent=v?'Ocultar':'Mostrar';$('#pShow').setAttribute('aria-pressed',v)});
 $('#fCfg').addEventListener('submit',async e=>{e.preventDefault();const u=$('#cU').value.trim(),a=$('#c1').value,b=$('#c2').value,er=$('#cErr');if(!u){er.textContent='Escribe el usuario.';return}if(a.length<8){er.textContent='Usa al menos 8 caracteres.';return}if(a!==b){er.textContent='Las dos claves no coinciden.';return}
  er.textContent='Generando…';try{let j;if(PKRAW&&LLAVE){j={...LLAVE,usuarios:[...LLAVE.usuarios.filter(x=>x.u!==u),await envolver(u,a,PKRAW)]}}else j=await crearLlave(u,a);$('#cJson').textContent=JSON.stringify(j);$('#fCfg').hidden=true;$('#cOut').hidden=false;er.textContent='';$('#c1').value=$('#c2').value=''}catch(x){er.textContent='Este navegador no pudo generar la llave.'}});
 $('#cCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#cJson').textContent);toast('Copiado')}catch(e){toast('Selecciona el texto y cópialo')}});
