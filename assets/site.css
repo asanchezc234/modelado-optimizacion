@@ -17,7 +17,7 @@ h1,h2,h3{text-wrap:balance}
 .hd{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 2px 14px #0e2a471f}
 .hd .in{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px max(4vw,16px);min-height:78px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--n)}
-.brand svg{flex:none}.brand b{display:block;font-size:19px;line-height:1.1;letter-spacing:-.01em}.brand small{color:var(--soft);font-size:13px;white-space:nowrap}
+.brand{flex:none}.brand-logo{display:block;height:54px;width:auto}
 .menu{display:flex;gap:2px;align-items:center;flex-wrap:nowrap}
 .menu a{color:var(--ink);text-decoration:none;font-weight:500;padding:10px 9px;white-space:nowrap;border-bottom:3px solid transparent;min-height:44px;font-size:15px}
 .menu a:hover,.menu a[aria-current=page]{color:var(--td);border-color:var(--t)}
@@ -186,7 +186,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 
 @media(max-width:1320px){.menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:8px 16px 16px;box-shadow:0 10px 14px #0002}.menu.open{display:flex}.burg{display:block}.who{margin:8px 0 0}.menu a.btn-in{justify-content:center;margin:10px 0 0;width:100%;padding:12px 18px}.who:has(.btn-in){display:block}
  .news,.ev,.grid2,.gate{grid-template-columns:minmax(0,1fr)}.kpis,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc a{border-left:0;border-bottom:3px solid var(--line)}}
-@media(max-width:620px){.tiles{grid-template-columns:minmax(0,1fr);max-width:380px}.tile{aspect-ratio:16/10}.nc{grid-template-columns:minmax(0,1fr)}.nc .im{height:170px}.ft .in{grid-template-columns:minmax(0,1fr)}.steps,.kpis{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.8em}table{font-size:13px}.hero p{font-size:16px}.brand small{display:none}.wt div{font-size:11px}.rule{padding:20px}}
+@media(max-width:620px){.tiles{grid-template-columns:minmax(0,1fr);max-width:380px}.tile{aspect-ratio:16/10}.nc{grid-template-columns:minmax(0,1fr)}.nc .im{height:170px}.ft .in{grid-template-columns:minmax(0,1fr)}.steps,.kpis{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.8em}table{font-size:13px}.hero p{font-size:16px}.brand-logo{height:42px}.wt div{font-size:11px}.rule{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tile svg,.btn,.toast{transition:none}}
 
 /* Pulido */
