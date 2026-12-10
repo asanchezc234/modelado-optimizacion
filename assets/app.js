@@ -10,11 +10,11 @@ const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.lengt
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)};
 const getJSON=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-/* Escala de color: rojo suave → dorado → verde azulado → azul profundo */
-const STOPS=[[2.5,[217,93,74]],[3.3,[242,169,0]],[3.8,[127,213,203]],[4.3,[0,167,157]],[4.8,[14,95,99]]];
-function heatColor(v){if(v==null)return'#e9edf0';if(v<=STOPS[0][0])return`rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],k=(v-a)/(b-a);return`rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*k)).join(',')})`}}return`rgb(${STOPS[4][1]})`}
-const inkOn=v=>v!=null&&(v>=4.1||v<2.7)?'#fff':'#0E2A47';
-const gcol=v=>v==null?'#e9edf0':v>=4?'var(--t)':v>=3.5?'#7fd5cb':v>=3?'var(--g)':'var(--lo)';
+/* Escala secuencial de un solo tono (verde azulado), de claro a oscuro */
+const STOPS=[[2.5,[236,247,245]],[3.3,[183,229,223]],[3.8,[110,201,191]],[4.3,[0,150,141]],[4.8,[8,80,84]]];
+function heatColor(v){if(v==null)return'#F0F3F4';if(v<=STOPS[0][0])return`rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],k=(v-a)/(b-a);return`rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*k)).join(',')})`}}return`rgb(${STOPS[4][1]})`}
+const inkOn=v=>v!=null&&v>=4.05?'#fff':'#0E2A47';
+const gcol=v=>v==null?'#e9edf0':v<3?'#D9705E':v>=4?'#00A79D':'#6CC8BD';
 
 /* ---------- Datos del tablero (agregados; se reemplazan con data/tablero.json) ---------- */
 const SECS=Array.from({length:9},(_,i)=>'Sección '+(i+1));
@@ -32,7 +32,8 @@ const done=()=>T.acts.filter(a=>a.done);
 let ses=store.get('opti.ses');let profKey=null,LLAVE=null,RES=[],RES_META={};
 function setWho(){const w=$('#who');$('#navSeg').hidden=!(ses&&ses.rol==='prof'&&profKey);
   if(!ses){w.innerHTML='<a class="btn-in" href="#ingresar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg><span>Ingresar</span></a>';return}
-  w.innerHTML=(ses.rol==='prof'?'<span class="nm prof">Equipo docente</span>':`<span class="nm">${esc(ses.nombre||('Código '+ses.codigo))}</span>`)+'<button class="lk" id="out">Salir</button>';
+  const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg>';
+  w.innerHTML=(ses.rol==='prof'?`<a class="acct prof" href="#equipo"><i>${ico}</i><span><b>Equipo docente</b><small>Panel del equipo</small></span></a>`:`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ico}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`)+'<button class="out" id="out">Salir</button>';
   $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;store.del('opti.ses');setWho();location.hash='#inicio'}}
 function logEv(tipo,id){if(!ses||ses.rol!=='est')return;const l=store.get('opti.log')||[];l.push({t:Date.now(),tipo,id});store.set('opti.log',l.slice(-400))}
 
@@ -61,7 +62,14 @@ const foto=p=>'assets/fotos/'+((O.FOTOS||{})[p.id]||'tile-banco')+'.webp';
 const byId=id=>P.find(p=>p.id===id),tot=p=>p.crit.reduce((a,c)=>a+c[1],0);
 const resumen=p=>p.en.replace(/<table[\s\S]*?<\/table>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 function pcard(p,btn){return`<article class="nc"><div class="im"><img src="${foto(p)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="bd"><span class="meta">${esc(TEMAS[p.tema])}<i>·</i><span style="white-space:nowrap">Parcial ${p.par}</span></span><h3>${esc(p.t)}</h3><p>${esc(resumen(p).slice(0,150))}…</p><div class="cf"><button class="ob" data-try="${p.id}">${btn||'Ver enunciado'}</button><span class="note">${n1(tot(p).toFixed(1))} puntos · ${p.crit.length} criterios</span></div></div></article>`}
-function projCards(){const steps=['Enunciado','Entregas','Calificado','Cuestionarios'];return T.proj.map(p=>`<article class="ec"><div class="top"><b>${esc(p.when.toUpperCase())}</b><div>${esc(p.name)}</div></div><div class="bd"><h3>${esc(p.state)}</h3><div class="track">${steps.map((s,i)=>`<i class="${i<p.step?'on':''}"></i>`).join('')}</div><div>${steps.map(s=>`<span>${s}</span>`).join('')}</div><p class="note">Cada estudiante recibe un cuestionario personalizado de 3 a 4 preguntas sobre su propio proyecto, con sus gráficas. Una pregunta por grupo sustenta las partes que van más allá de lo visto en clase.</p></div></article>`).join('')}
+const PRJIL=['<svg viewBox="8 2 188 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#ffffff52" stroke-width="1.4" fill="none"><path d="M30 40L80 30L130 55L170 35M30 40L60 95L110 110L130 55M80 30L110 110M60 95L130 55M110 110L165 105L170 35"/></g><path d="M30 40L80 30L130 55L165 105" stroke="#F2A900" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff"><circle cx="30" cy="40" r="5.5"/><circle cx="80" cy="30" r="4.5"/><circle cx="130" cy="55" r="4.5"/><circle cx="170" cy="35" r="4.5"/><circle cx="60" cy="95" r="4.5"/><circle cx="110" cy="110" r="4.5"/><circle cx="165" cy="105" r="5.5"/></g><g fill="none" stroke="#F2A900" stroke-width="2"><circle cx="30" cy="40" r="10"/><circle cx="165" cy="105" r="10"/></g></svg>',
+ '<svg viewBox="8 2 188 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M26 14V130H192" stroke="#ffffff59" stroke-width="1.4" fill="none"/><g stroke="#ffffff42" stroke-width="1.3" stroke-dasharray="4 5"><path d="M14 22L190 57"/><path d="M118 8L188 118"/></g><path d="M26 130V60L76 32L140 45L172 96L172 130Z" fill="#00A79D" fill-opacity=".34" stroke="#7FD5CB" stroke-width="2" stroke-linejoin="round"/><g stroke="#F2A900" stroke-width="2" stroke-dasharray="5 4" opacity=".55"><path d="M56 70L134 125"/></g><path d="M88 9L190 80" stroke="#F2A900" stroke-width="2.6" stroke-linecap="round"/><circle cx="140" cy="45" r="5.5" fill="#F2A900"/><circle cx="140" cy="45" r="11" fill="none" stroke="#F2A900" stroke-width="1.6"/></svg>'];
+const icS=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+function projCards(){const steps=['Enunciado','Entregas','Calificado','Cuestionarios'];
+ return T.proj.map((p,k)=>`<article class="ec"><div class="eil">${PRJIL[k%2]}<span class="enum">0${k+1}</span></div><div class="bd"><span class="ew">${esc(p.when)}</span><h3>${esc(p.name)}</h3><span class="est${p.step>0?' on':''}">${esc(p.state)}</span>
+ <ol class="stp">${steps.map((st,i)=>`<li class="${i<p.step?'ok':i===p.step&&p.step>0?'cur':''}"><i></i><span>${st}</span></li>`).join('')}</ol>
+ <p class="ed">Cada estudiante recibe un cuestionario personalizado de 3 a 4 preguntas sobre su propio proyecto, con sus gráficas. Una pregunta por grupo sustenta las partes que van más allá de lo visto en clase.</p>
+ <ul class="efe"><li>${icS('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/>')}En pareja</li><li>${icS('<path d="M6 3h8l4 4v14H6Z"/><path d="m10 12-2 2 2 2M14 12l2 2-2 2"/>')}Informe y código</li><li>${icS('<path d="M4 5h16v10H9l-5 4Z"/><path d="M10 8.5a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1"/><path d="M12 13.2v.3"/>')}Cuestionario personalizado</li></ul></div></article>`).join('')}
 const nw=(img,t,attr)=>{const a=attr.startsWith('href');return`<${a?'a':'button type="button"'} class="nw" ${attr}><span class="im"><img src="assets/fotos/${img}.webp" alt="" loading="lazy"></span><span class="bd"><b>${esc(t)}</b><span class="lm">Leer más</span></span></${a?'a':'button'}>`};
 const semKeys=()=>Object.keys(O.EQUIPO).sort();
 function home(){
@@ -85,14 +93,13 @@ const GRP=[[['prof'],'Profesores','teal'],[['asis','mon'],'Asistentes graduados 
 const iniN=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
 const icoMail='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
 const full=p=>{if(p&&p.ref&&!p.cv){const o=(O.EQUIPO[p.ref[0]]||[]).find(x=>x.n===p.ref[1]);if(o)return{...p,cv:o.cv,t:p.t||o.t}}return p};
-function team(){const ks=semKeys();$('#semSeg').innerHTML=[...ks].reverse().map(k=>`<button aria-pressed="${k===sem}" data-sem="${k}">${esc(k)}</button>`).join('');$('#semW').hidden=ks.length<2;
+function team(){const ks=semKeys();$('#semSeg').innerHTML=[...ks].reverse().map(k=>`<button aria-pressed="${k===sem}" data-sem="${k}"><b>${esc(k)}</b>${(O.SEMLBL||{})[k]?`<small>${esc(O.SEMLBL[k])}</small>`:''}</button>`).join('');$('#semW').hidden=ks.length<2;
  const L=O.EQUIPO[sem];
  const card=(p,i)=>{if(p.ph)return`<div class="mc ph0" role="img" aria-label="${esc(p.r)}: por confirmar"><span class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="ov"><b class="nm">Por confirmar</b><span class="rl">${esc(p.r)}</span></span></div>`;
   const ln=p.g==='prof'?p.mag:p.cs,tx=p.g==='prof'?p.ar:p.d;
   return`<button type="button" class="mc" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver más')}"><span class="ph">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="ov"><b class="nm">${esc(p.n)}</b><span class="rl">${esc(p.r)}</span><span class="mx"><span>${ln?`<span class="mg">${esc(ln)}</span>`:''}${tx?`<span class="ds">${esc(tx)}</span>`:''}${p.e?`<span class="em">${icoMail}${esc(p.e)}</span>`:''}<span class="vm">Ver más</span></span></span></span></button>`};
  $('#teamWrap').innerHTML=GRP.map(([gs,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>gs.includes(p.g));if(!ps.length)return'';return`<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg">${ps.map(([p,i])=>card(p,i)).join('')}</div></div></section>`}).join('');
- const pend=L.some(p=>p.ph||/por confirmar/i.test((p.mag||'')+(p.cs||'')));
- $('#teamNote').textContent=pend?`Equipo ${sem}. Las magistrales, las secciones y los asistentes que faltan se confirman antes del inicio del semestre.`:`Equipo ${sem}. Información tomada de las presentaciones de la primera semana del curso.`;reveal()}
+ reveal()}
 let pdLast=null;
 function openPerfil(i){const p=full(O.EQUIPO[sem][i]);if(!p||p.ph)return;pdLast=document.activeElement;const d=$('#pDlg');d.style.setProperty('--c',p.c);
  $('#pdPh').innerHTML=(p.f?`<img src="${esc(p.f)}" alt="Foto de ${esc(p.n)}" onerror="this.remove()">`:'')+`<span class="ini">${esc(iniN(p.n))}</span>`;
@@ -150,14 +157,16 @@ function ia(){const Q=O.IAQ,g=$('#iag');const prog=`<div class="iap">${Q.map((q,
 function reglamento(){pie();linea();rtab();ia();
  $('#facts').innerHTML=[['3,00','nota mínima para aprobar el curso'],['1,50 a 5,00','escala de la nota final, con dos decimales'],['Sobre 4,0','si entregas hasta 2 horas tarde; después ya no se recibe']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  const G=O.PROGRAMA||{};if(G.pdf){$('#dlProg').href=G.pdf;$('#dlNote').textContent=`Programa ${G.sem} · PDF · ${G.kb} KB`}
- $('#att').innerHTML=(O.ATENCION||[]).map(([t,d])=>`<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('');reveal()}
+ const mailL=t=>esc(t).replace(/([\w.]+@[\w.]+\.\w+)/,'<a href="mailto:$1">$1</a>');
+ $('#att').innerHTML=(O.ATENCION||[]).map(([t,d,ic,n,u])=>n?`<div class="pz"><b class="pzn">${esc(n)}<small>${esc(u)}</small></b><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`:`<div class="ac"><i>${icS(ICA[ic]||ICA.doc)}</i><h3>${esc(t)}</h3><p>${mailL(d)}</p></div>`).join('');reveal()}
+const ICA={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',doc:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'};
 
 /* ---------- Resultados: calculadora de nota ---------- */
 const leerNota=v=>{v=String(v).trim().replace(',','.');if(v==='')return null;const x=+v;return isNaN(x)||x<0||x>5?NaN:x};
 function calc(){const E=O.EVAL,sv=store.get('opti.calc')||{};$('#calcSem').textContent='programa '+((O.PROGRAMA||{}).sem||'');
  $('#calcF').innerHTML=E.map((e,i)=>`<label class="crow" style="--c:${e.c}"><i></i><span><b>${esc(e.k)} · ${e.w} %</b><small>${esc(e.fecha)}</small></span><input type="text" inputmode="decimal" data-ci="${i}" placeholder="—" value="${sv[i]!=null?esc(n1(sv[i])):''}" aria-label="Nota de ${esc(e.k)}, de 0 a 5"></label>`).join('')+`<div class="cbtns"><button type="button" class="lk" id="calcClr">Borrar mis notas</button></div>`;calcOut()}
-function cbar(acc,rest){const pc=x=>Math.min(100,x/5*100);return`<div class="cbar" role="img" aria-label="Acumulado ${f2(acc)} de 5,0"><i style="width:${pc(acc)}%"></i>${rest>0?`<s style="left:${pc(acc)}%;width:${pc(rest*5)}%"></s>`:''}<em style="left:60%" data-l="3,0 aprueba"></em><em style="left:80%" data-l="4,0"></em><em style="left:100%" data-l="5,0"></em></div>`}
-function needs(acc,rw){return`<div class="need">${[[3,'#9FE3DB'],[4,'#00A79D'],[5,'#0E2A47']].map(([T,c])=>{const n=(T-acc)/rw;const[b,s]=n<=0?['Asegurado','aunque saques 0 en lo que falta']:n>5?['No alcanza','ni con 5,0 en todo lo que falta']:[f2(n),'de promedio en lo que falta'];return`<div style="--c:${c}"><small>Para un ${n1(T.toFixed(1))}</small><b>${b}</b><span>${s}</span></div>`}).join('')}</div>`}
+function cbar(acc,rest){const pc=x=>Math.min(100,x/5*100);return`<div class="cbar" role="img" aria-label="Acumulado ${f2(acc)} de 5,0"><i style="width:${pc(acc)}%"></i>${rest>0?`<s style="left:${pc(acc)}%;width:${pc(rest*5)}%"></s>`:''}<em style="left:60%" data-l="3,0 aprueba"></em><em class="mn" style="left:70%" data-l="3,5"></em><em style="left:80%" data-l="4,0"></em><em class="mn" style="left:90%" data-l="4,5"></em><em style="left:100%" data-l="5,0"></em></div>`}
+function needs(acc,rw){return`<div class="need">${[[3,'#B7E5DF'],[3.5,'#6EC9BF'],[4,'#00968D'],[4.5,'#0E2A47']].map(([T,c])=>{const n=(T-acc)/rw;const[b,s]=n<=0?['Asegurado','aunque saques 0 en lo que falta']:n>5?['No alcanza','ni con 5,0 en todo lo que falta']:[f2(n),'de promedio en lo que falta'];return`<div style="--c:${c}"><small>Para un ${n1(T.toFixed(1))}</small><b>${b}</b><span>${s}</span></div>`}).join('')}</div>`}
 function calcOut(){const E=O.EVAL,ins=$$('#calcF [data-ci]'),g=ins.map(el=>leerNota(el.value)),sv={};
  ins.forEach((el,i)=>{const bad=Number.isNaN(g[i]);el.style.borderColor=bad?'var(--lo)':'';el.title=bad?'Escribe una nota entre 0 y 5':''});
  let acc=0,wk=0,wp=0;E.forEach((e,i)=>{const x=g[i];if(x!=null&&!Number.isNaN(x)){acc+=e.w*x/100;wk+=e.w;sv[i]=x}else wp+=e.w});store.set('opti.calc',sv);
@@ -178,20 +187,24 @@ function chart(id,fn){charts[id]=fn;const s=document.getElementById(id);ro.obser
 function tablero(){const d=done(),g=d.flatMap(allG),m=mean(g),last=d[d.length-1],prev=d[d.length-2];const ml=last?mean(allG(last)):null,mp=prev?mean(allG(prev)):null;const low=g.filter(x=>x<3).length;
  const best=d.length?[...d].sort((a,b)=>mean(allG(b))-mean(allG(a)))[0]:null;
  $('#tH1').textContent=d.length?`Promedio ${f2(m)} tras ${d.length} semanas`:'Tablero del semestre';
- $('#tLead').textContent=T.ejemplo?'Datos de ejemplo hasta la primera corrida del jueves. Claude califica con las rúbricas del curso y cada asistente publica las notas en Bloque Neón.':'Calificación semanal con las rúbricas del curso, revisada por el equipo.';
+ $('#tLead').textContent=T.ejemplo?'Datos de ejemplo hasta la primera corrida del jueves. Simón Plex califica con las rúbricas del curso y cada asistente publica las notas en Bloque Neón.':'Calificación semanal con las rúbricas del curso, revisada por el equipo.';
  $('#tKick').textContent=ses&&ses.rol==='prof'?'Vista del equipo docente':'Vista de estudiantes · solo promedios';
- $('#kpis').innerHTML=[[g.length,'entregas calificadas',`${d.length} de 16 semanas`],[f2(m),'promedio general sobre 5,0',ml!=null&&mp!=null?`${ml>=mp?'▲':'▼'} ${f2(Math.abs(ml-mp))} la última semana`:''],[g.length?Math.round(low/g.length*100)+' %':'—','entregas por debajo de 3,0',`${low} entregas`],[best?'S'+best.w:'—','mejor semana',best?esc(best.name):'']].map(([n,l,e])=>`<div class="kp"><b>${esc(n)}</b><span>${esc(l)}</span><em>${e}</em></div>`).join('');
+ const dl=ml!=null&&mp!=null?ml-mp:null;
+ $('#kpis').innerHTML=[[g.length.toLocaleString('es-CO'),'entregas calificadas',`${d.length} de 16 semanas`,''],[f2(m),'promedio general sobre 5,0',dl==null?'':`${dl>=0?'↑':'↓'} ${f2(Math.abs(dl))} frente a la semana anterior`,dl==null?'':dl>=0?'up':'dn'],[g.length?Math.round(low/g.length*100)+' %':'—','de las entregas por debajo de 3,0',`${low.toLocaleString('es-CO')} entregas`,''],[best?'Semana '+best.w:'—','la mejor semana',best?best.name:'','']].map(([n,l,e,c])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span>${e?`<em class="${c}">${esc(e)}</em>`:''}</div>`).join('');
  chart('trend',drawTrend);heat();sel();act();$('#projTab').innerHTML=projCards();
  $('#tFoot').textContent=ses&&ses.rol==='prof'?'Estás en la vista del equipo. El detalle por estudiante está en Seguimiento y en los ítems de calificación de Bloque Neón.':'Esta vista muestra solo promedios por sección y semana: no muestra estudiantes, notas individuales ni comentarios.'}
-function drawTrend(){const s=$('#trend'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=34,pr=12,pt=14,pb=28,xs=i=>pl+(W-pl-pr)*(i/15),ys=v=>pt+(H-pt-pb)*(1-(v-2)/3);
- let o='';[2,3,4,5].forEach(v=>{o+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E2E7EA"/><text x="${pl-8}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="#5F6B73">${v},0</text>`});
- o+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(3)}" y2="${ys(3)}" stroke="#D95D4A" stroke-dasharray="4 4" opacity=".6"/>`;
+function drawTrend(){const s=$('#trend'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=34,pr=46,pt=14,pb=30,xs=i=>pl+(W-pl-pr)*(i/15),ys=v=>pt+(H-pt-pb)*(1-(v-2)/3);
+ let o='<defs><linearGradient id="tgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00A79D" stop-opacity=".18"/><stop offset="1" stop-color="#00A79D" stop-opacity="0"/></linearGradient></defs>';
+ [2,3,4,5].forEach(v=>{o+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(v)}" y2="${ys(v)}" stroke="#EDF1F3"/><text x="${pl-10}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="#7A8791">${v},0</text>`});
+ o+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(3)}" y2="${ys(3)}" stroke="#D9705E" stroke-dasharray="3 5" stroke-width="1.5"/>`;
  const pts=T.acts.map((a,i)=>a.done?{i,m:mean(allG(a)),lo:Math.min(...a.secs.map(x=>mean(x.grades))),hi:Math.max(...a.secs.map(x=>mean(x.grades)))}:null).filter(Boolean);
- if(pts.length){o+=`<path d="M${pts.map(p=>`${xs(p.i)},${ys(p.hi)}`).join('L')}L${[...pts].reverse().map(p=>`${xs(p.i)},${ys(p.lo)}`).join('L')}Z" fill="#00A79D" opacity=".16"/>`;
-  o+=`<path d="M${pts.map(p=>`${xs(p.i)},${ys(p.m)}`).join('L')}" fill="none" stroke="#00A79D" stroke-width="3" stroke-linejoin="round"/>`;
-  pts.forEach(p=>o+=`<circle cx="${xs(p.i)}" cy="${ys(p.m)}" r="${p.i===A?7:4.5}" fill="${p.i===A?'#F2A900':'#fff'}" stroke="#00857D" stroke-width="2.5"><title>Semana ${p.i+1}: ${f2(p.m)}</title></circle>`);
-  const lp=pts[pts.length-1];o+=`<text x="${Math.min(xs(lp.i)+10,W-60)}" y="${ys(lp.m)-10}" font-size="13" font-weight="500" fill="#0E2A47">${f2(lp.m)}</text>`}
- T.acts.forEach((a,i)=>{if(W>560||i%2==0)o+=`<text x="${xs(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${a.done?'#263238':'#a3adb4'}">S${a.w}</text>`});s.innerHTML=o}
+ if(pts.length){const f=pts[0],l=pts[pts.length-1];
+  o+=`<path d="M${pts.map(p=>`${xs(p.i)},${ys(p.hi)}`).join('L')}L${[...pts].reverse().map(p=>`${xs(p.i)},${ys(p.lo)}`).join('L')}Z" fill="#00A79D" opacity=".13"/>`;
+  o+=`<path d="M${pts.map(p=>`${xs(p.i)},${ys(p.m)}`).join('L')}L${xs(l.i)},${ys(2)}L${xs(f.i)},${ys(2)}Z" fill="url(#tgA)"/>`;
+  o+=`<path d="M${pts.map(p=>`${xs(p.i)},${ys(p.m)}`).join('L')}" fill="none" stroke="#00A79D" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(p=>o+=`<circle cx="${xs(p.i)}" cy="${ys(p.m)}" r="${p.i===A?6:4.5}" fill="${p.i===A?'#F2A900':'#fff'}" stroke="${p.i===A?'#fff':'#00A79D'}" stroke-width="2"><title>Semana ${p.i+1}: ${f2(p.m)}</title></circle>`);
+  o+=`<text x="${xs(l.i)+12}" y="${ys(l.m)+5}" font-size="14" font-weight="500" fill="#0E2A47">${f2(l.m)}</text>`}
+ T.acts.forEach((a,i)=>{if(W>560||i%2==0)o+=`<text x="${xs(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${a.done?'#4A5863':'#B8C1C7'}">S${a.w}</text>`});s.innerHTML=o}
 function heat(){const cols=T.acts.length;const h=$('#heat');h.style.gridTemplateColumns=`minmax(76px,auto) repeat(${cols},minmax(34px,1fr))`;h.style.minWidth=(76+cols*37)+'px';
  let o='<div></div>'+T.acts.map(a=>`<div class="h" style="justify-content:center">S${a.w}</div>`).join('');
  SECS.forEach((s,si)=>{o+=`<div class="h">${esc(s.replace('Sección ','Sec. '))}</div>`+T.acts.map((a,i)=>{const v=a.done?mean(a.secs[si].grades):null;return`<button class="c" style="background:${heatColor(v)};color:${inkOn(v)}" ${a.done?`data-cell="${i},${si}"`:'disabled'} aria-pressed="${i===A&&S===s}" title="${esc(s)} · Semana ${a.w}: ${v==null?'sin calificar':f2(v)}">${v==null?'':n1(v.toFixed(1))}</button>`}).join('')});h.innerHTML=o}
@@ -200,10 +213,11 @@ function act(){const a=T.acts[A];$('#actTitle').textContent=`Semana ${a.w} · ${
  $('#distSub').textContent=g.length?`${g.length} entregas${S==='Todas'?'':' · '+S} · mediana ${f2(med(g))} · ${g.filter(x=>x<3).length} por debajo de 3,0`:'Sin entregas calificadas.';
  chart('hist',()=>drawHist(g));
  $('#crit').innerHTML=[...a.crit].sort((x,y)=>(x[1]??0)-(y[1]??0)).map(c=>`<div class="row"><span>${esc(c[0])}</span><div class="bar" style="--c:${c[1]==null?'#e9edf0':c[1]>=80?'var(--t)':c[1]>=65?'var(--g)':'var(--lo)'}"><i style="width:${c[1]||0}%"></i><b style="left:80%"></b></div><span class="num">${c[1]==null?'—':c[1]+' %'}</span></div>`).join('');
- const mc=mean(allG(a));$('#secs').innerHTML=[...a.secs].map(x=>({s:x.sec,v:mean(x.grades),n:x.grades.length})).sort((x,y)=>y.v-x.v).map(x=>`<div class="row"><span>${esc(x.s)} <span class="note">(${x.n})</span></span><div class="bar" style="--c:${gcol(x.v)}"><i style="width:${(x.v||0)/5*100}%"></i><b style="left:${mc/5*100}%" title="Promedio del curso"></b></div><span class="num">${f2(x.v)}</span></div>`).join('')+`<p class="note">La marca vertical es el promedio del curso (${f2(mc)}).</p>`}
+ const mc=mean(allG(a)),lo=2.5,hi=5,px=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+ $('#secs').innerHTML=`<div class="dots"><div class="drow dax"><span></span><div class="dtr">${[2.5,3,3.5,4,4.5,5].map(v=>`<em style="left:${px(v)}%">${n1(v.toFixed(1))}</em>`).join('')}<i class="mean" style="left:${px(mc)}%"><u>Curso ${f2(mc)}</u></i></div><span></span></div>`+[...a.secs].map(x=>({s:x.sec,v:mean(x.grades),n:x.grades.length})).sort((x,y)=>y.v-x.v).map(x=>`<div class="drow"><span>${esc(x.s)}<small>${x.n} entregas</small></span><div class="dtr"><i class="mean" style="left:${px(mc)}%"></i><s style="left:${Math.min(px(x.v),px(mc))}%;width:${Math.abs(px(x.v)-px(mc))}%"></s><b style="left:${px(x.v)}%;--c:${gcol(x.v)}" title="${esc(x.s)}: ${f2(x.v)}"></b></div><span class="num">${f2(x.v)}</span></div>`).join('')+'</div>'}
 function drawHist(g){const s=$('#hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const b=10,cnt=Array(b).fill(0);g.forEach(x=>cnt[Math.min(b-1,Math.floor(x/5*b))]++);const mx=Math.max(1,...cnt),pl=4,pb=26,bw=(W-pl)/b;
  let o=`<line x1="${pl}" y1="${H-pb}" x2="${W}" y2="${H-pb}" stroke="#cdd5da"/>`;
- cnt.forEach((c,i)=>{const h=(H-pb-22)*c/mx,x=pl+i*bw+3,lo=i*.5;o+=`<rect x="${x}" y="${H-pb-h}" width="${bw-6}" height="${h}" rx="3" fill="${gcol(lo+.25)}"/>`;if(c)o+=`<text x="${x+(bw-6)/2}" y="${H-pb-h-6}" text-anchor="middle" font-size="12" fill="#263238">${c}</text>`;if(W>460||i%2==0)o+=`<text x="${pl+i*bw}" y="${H-8}" font-size="12" fill="#5F6B73">${n1(lo.toFixed(1))}</text>`});
+ cnt.forEach((c,i)=>{const h=(H-pb-46)*c/mx,x=pl+i*bw+3,lo=i*.5;o+=`<rect x="${x}" y="${H-pb-h}" width="${bw-6}" height="${h}" rx="3" fill="${gcol(lo+.25)}"/>`;if(c)o+=`<text x="${x+(bw-6)/2}" y="${H-pb-h-6}" text-anchor="middle" font-size="12" fill="#263238">${c}</text>`;if(W>460||i%2==0)o+=`<text x="${pl+i*bw}" y="${H-8}" font-size="12" fill="#5F6B73">${n1(lo.toFixed(1))}</text>`});
  const m=mean(g);if(m!=null){const x=pl+(W-pl)*m/5;o+=`<line x1="${x}" y1="0" x2="${x}" y2="${H-pb}" stroke="#0E2A47" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="${Math.min(x+6,W-104)}" y="0" width="98" height="20" rx="3" fill="#0E2A47"/><text x="${Math.min(x+6,W-104)+49}" y="14" text-anchor="middle" font-size="12" fill="#fff">promedio ${f2(m)}</text>`}s.innerHTML=o}
 
 /* ---------- Preparciales, banco, resultados ---------- */
@@ -227,20 +241,82 @@ function showRes(list){$('#resBody').innerHTML=`<p><b>${list.length}</b> intento
  <p><b>Lo mejor:</b> ${esc(r.fortaleza)}</p><p><b>Para mejorar:</b> ${esc(r.mejorar)}</p>${r.sol?`<details><summary>Ver solución de referencia</summary><div class="sol">${esc(r.sol)}</div></details>`:''}</article>`}).join('')}
 
 /* ---------- Seguimiento (equipo) ---------- */
+const fF=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/.exec(x||'');if(!m)return[x||'—',''];const ms=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];let h=+m[4];const ap=h>=12?'p. m.':'a. m.';h=h%12||12;return[`${+m[3]} ${ms[+m[2]-1]} ${m[1]}`,m[4]?`a las ${h}:${m[5]} ${ap}`:'']};
 let EQ=null;
 async function seguimiento(){const b=$('#segBody');if(!profKey){b.innerHTML='<div class="pan">Ingresa con la clave del equipo.</div>';return}
  if(!EQ){const env=await getJSON('data/equipo.json');if(!env||!env.ct){b.innerHTML='<div class="pan"><h3>Aún no hay datos de seguimiento</h3><p class="lead">La primera corrida nocturna los genera a partir del buzón «Preparciales» de Bloque Neón, cifrados con la llave del equipo.</p></div>';return}
   try{EQ=await abrirSobre(env)}catch(e){b.innerHTML='<div class="pan">No se pudo abrir el archivo de seguimiento con esta clave.</div>';return}}
  const L=EQ.esfuerzo||[],act=L.filter(x=>x.intentos>0);
- b.innerHTML=`<div class="kpis"><div class="kp"><b>${act.length}</b><span>estudiantes con intentos</span><em>de ${L.length} inscritos</em></div><div class="kp"><b>${L.reduce((a,x)=>a+x.intentos,0)}</b><span>intentos en total</span></div><div class="kp"><b>${f2(mean(act.map(x=>x.prom)))}</b><span>nota media de práctica</span></div><div class="kp"><b>${esc(EQ.generado||'—')}</b><span>última corrida</span></div></div>
+ b.innerHTML=`<div class="kpis"><div class="kp"><b>${act.length}</b><span>estudiantes con intentos</span><em>de ${L.length} inscritos</em></div><div class="kp"><b>${L.reduce((a,x)=>a+x.intentos,0)}</b><span>intentos en total</span></div><div class="kp"><b>${f2(mean(act.map(x=>x.prom)))}</b><span>nota media de práctica</span></div><div class="kp"><b>${esc(fF(EQ.generado)[0])}</b><span>última corrida</span><em>${esc(fF(EQ.generado)[1])}</em></div></div>
  <div class="pan" style="margin-top:24px"><div class="tools"><label style="flex:1 1 220px">Buscar código o sección<input id="segQ" type="search"></label></div><div class="scroll"><table id="segT"></table></div></div>`;
- const draw=()=>{const q=($('#segQ').value||'').toLowerCase();$('#segT').innerHTML=`<thead><tr><th>Código</th><th>Sección</th><th>Intentos</th><th>Promedio</th><th>Último intento</th></tr></thead><tbody>${L.filter(x=>!q||(x.codigo+' '+x.seccion).toLowerCase().includes(q)).sort((a,b)=>b.intentos-a.intentos).map(x=>`<tr><td>${esc(x.codigo)}</td><td>${esc(x.seccion)}</td><td class="num">${x.intentos}</td><td class="num">${f2(x.prom)}</td><td>${esc(x.ultimo||'—')}</td></tr>`).join('')}</tbody>`};
+ const draw=()=>{const q=($('#segQ').value||'').toLowerCase();$('#segT').innerHTML=`<thead><tr><th>Código</th><th>Sección</th><th>Intentos</th><th>Promedio</th><th>Último intento</th></tr></thead><tbody>${L.filter(x=>!q||(x.codigo+' '+x.seccion).toLowerCase().includes(q)).sort((a,b)=>b.intentos-a.intentos).map(x=>`<tr><td>${esc(x.codigo)}</td><td>${esc(x.seccion)}</td><td class="num">${x.intentos}</td><td class="num">${f2(x.prom)}</td><td>${esc(x.ultimo||'—')}</td></tr>`).join('')||`<tr><td colspan="5" class="empty">${q?'Ningún estudiante coincide con la búsqueda.':'Todavía no hay intentos de preparciales. Julián los tomará cada noche del buzón de Bloque Neón.'}</td></tr>`}</tbody>`};
  $('#segQ').addEventListener('input',draw);draw();
- const Q=EQ.cuestionarios||[];b.insertAdjacentHTML('beforeend',`<div class="pan" style="margin-top:24px"><h3>Cuestionarios personalizados</h3><p class="lead">Uno por estudiante, sobre su propio proyecto o laboratorio. Los crea el Claude del curso en Bloque Neón, ocultos y con acceso especial solo para ese estudiante.</p>${Q.length?`<div class="scroll"><table><thead><tr><th>Actividad</th><th>Sección</th><th>Estudiante</th><th>Preguntas</th><th>Estado en Bloque Neón</th></tr></thead><tbody>${Q.map(x=>`<tr><td>${esc(x.actividad)}</td><td>${esc(x.seccion)}</td><td>${esc(x.estudiante)}</td><td class="num">${esc(x.preguntas)}</td><td><span class="chip ${x.visible?'':'g'}">${esc(x.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aún no hay cuestionarios creados.</p>'}<p class="note" style="margin-top:12px">Para crear los de una actividad, pídele al Claude del curso: «crea los cuestionarios personalizados de [actividad] para las secciones [n]».</p></div>`);
+ const Q=EQ.cuestionarios||[];b.insertAdjacentHTML('beforeend',`<div class="pan" style="margin-top:24px"><h3>Cuestionarios personalizados</h3><p class="lead">Uno por estudiante, sobre su propio proyecto o laboratorio. Los crea Dualberto en Bloque Neón, ocultos y con acceso especial solo para ese estudiante.</p>${Q.length?`<div class="scroll"><table><thead><tr><th>Actividad</th><th>Sección</th><th>Estudiante</th><th>Preguntas</th><th>Estado en Bloque Neón</th></tr></thead><tbody>${Q.map(x=>`<tr><td>${esc(x.actividad)}</td><td>${esc(x.seccion)}</td><td>${esc(x.estudiante)}</td><td class="num">${esc(x.preguntas)}</td><td><span class="sdot${x.visible?' ok':''}">${esc(x.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aún no hay cuestionarios creados.</p>'}<p class="note" style="margin-top:12px">Para crear los de una actividad, pídele a Dualberto, el agente del curso: «crea los cuestionarios personalizados de [actividad] para las secciones [n]».</p></div>`);
  $('#cfgLink').hidden=false}
 
+/* Caras ilustradas de los agentes (SVG). Se comparte con app.js. */
+function cara(a,id){
+ const s=a.piel,sd=a.sombra,hc=a.pelo,cid='cl'+id;
+ const ojos=`<g class="ey"><ellipse cx="68" cy="78" rx="4.2" ry="5.2" fill="#1B2733"/><ellipse cx="92" cy="78" rx="4.2" ry="5.2" fill="#1B2733"/><circle cx="69.6" cy="76.2" r="1.4" fill="#fff"/><circle cx="93.6" cy="76.2" r="1.4" fill="#fff"/></g>`;
+ const cejas=a.cejas||`<path d="M61 67q7-4 13 0M86 67q7-4 13 0" stroke="${hc}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const boca=a.boca||`<path d="M70 95q10 9 20 0" stroke="#7A3328" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ return `<svg class="face" viewBox="0 0 160 160" role="img" aria-label="Ilustración de ${a.n}"><defs><clipPath id="${cid}"><circle cx="80" cy="80" r="80"/></clipPath></defs>
+ <g clip-path="url(#${cid})"><rect width="160" height="160" fill="${a.fondo}"/>${a.deco||''}
+ <path d="M14 168c3-34 28-50 66-50s63 16 66 50Z" fill="${a.ropa}"/>${a.cuello||''}
+ <g class="hd">${a.atras||''}<rect x="68" y="98" width="24" height="24" rx="9" fill="${sd}"/>
+ <circle cx="47" cy="80" r="7.5" fill="${s}"/><circle cx="113" cy="80" r="7.5" fill="${s}"/>
+ <ellipse cx="80" cy="76" rx="33" ry="37" fill="${s}"/>${a.pelo2||''}
+ <circle cx="61" cy="91" r="5.5" fill="#F08F8A" opacity=".35"/><circle cx="99" cy="91" r="5.5" fill="#F08F8A" opacity=".35"/>
+ ${ojos}${cejas}<path d="M80 81q-3.5 8 1.5 9.5" stroke="${sd}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${boca}${a.frente||''}</g></g></svg>`}
+const AG_CARAS={
+ julian:{n:'Julián',piel:'#E3A979',sombra:'#C98B5E',pelo:'#2B1D16',fondo:'#16395E',ropa:'#00A79D',
+  deco:'<circle cx="128" cy="34" r="11" fill="#F2C04D"/><circle cx="133" cy="30" r="10" fill="#16395E"/><circle cx="30" cy="40" r="1.8" fill="#fff" opacity=".8"/><circle cx="42" cy="22" r="1.3" fill="#fff" opacity=".6"/><circle cx="112" cy="56" r="1.4" fill="#fff" opacity=".6"/>',
+  cuello:'<path d="M62 120l18 14 18-14" stroke="#00857D" stroke-width="5" fill="none" stroke-linejoin="round"/>',
+  pelo2:'<path d="M46 72c-2-26 14-40 36-40 20 0 34 12 33 36-6-10-16-16-30-17 4 4 5 8 4 11-12-8-28-8-43 10Z" fill="#2B1D16"/>',
+  frente:'<g fill="none" stroke="#0E2A47" stroke-width="2.6"><circle cx="68" cy="78" r="10"/><circle cx="92" cy="78" r="10"/><path d="M78 78h4M58 76l-10-3M102 76l10-3"/></g>'},
+ simon:{n:'Simón Plex',piel:'#F2C8A2',sombra:'#D9A57C',pelo:'#1E1A1D',fondo:'#00A79D',ropa:'#0E2A47',
+  deco:'<path d="M18 120l26-30 22 18 28-40 22 26 30-22" stroke="#ffffff55" stroke-width="2.5" fill="none"/><circle cx="66" cy="108" r="3" fill="#ffffff80"/><circle cx="94" cy="68" r="3" fill="#ffffff80"/>',
+  cuello:'<path d="M66 121l14 10 14-10" stroke="#fff" stroke-width="4" fill="none"/>',
+  pelo2:'<g fill="#1E1A1D"><circle cx="54" cy="56" r="11"/><circle cx="64" cy="44" r="12"/><circle cx="80" cy="40" r="13"/><circle cx="96" cy="44" r="12"/><circle cx="106" cy="56" r="11"/><circle cx="110" cy="68" r="7"/><circle cx="50" cy="68" r="7"/></g><path d="M48 84c2 22 14 34 32 34s30-12 32-34c-4 10-10 15-14 15-6-6-30-6-36 0-4 0-10-5-14-15Z" fill="#1E1A1D"/>',
+  boca:'<path d="M71 99q9 7 18 0" stroke="#F2C8A2" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+  frente:'<path d="M42 82c-4-34 14-54 38-54s42 20 38 54" stroke="#F2A900" stroke-width="5" fill="none"/><rect x="36" y="74" width="12" height="18" rx="5" fill="#F2A900"/><path d="M42 92q4 14 20 12" stroke="#F2A900" stroke-width="3" fill="none"/><circle cx="64" cy="104" r="3.5" fill="#F2A900"/>'},
+ dualberto:{n:'Dualberto',piel:'#D99A6C',sombra:'#BC7D50',pelo:'#C9CDD2',fondo:'#F2A900',ropa:'#16395E',
+  deco:'<text x="22" y="46" font-family="Georgia,serif" font-size="30" fill="#ffffff70">?</text><text x="122" y="132" font-family="Georgia,serif" font-size="22" fill="#ffffff70">?</text>',
+  cuello:'<path d="M60 120l20 16 20-16v40H60Z" fill="#fff"/><path d="M68 128l12 6 12-6-3 12-9-4-9 4Z" fill="#D95D4A"/><circle cx="80" cy="134" r="3" fill="#B6463A"/>',
+  pelo2:'<path d="M47 82c-4-14-2-26 6-30 0 10 2 16 4 20-4 2-7 6-10 10ZM113 82c4-14 2-26-6-30 0 10-2 16-4 20 4 2 7 6 10 10Z" fill="#C9CDD2"/><path d="M58 47q22-14 44 0" stroke="#E7B288" stroke-width="3" fill="none" opacity=".7"/>',
+  cejas:'<path d="M60 68q7-3 13 1" stroke="#9AA1A8" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M86 63q7-5 14-1" stroke="#9AA1A8" stroke-width="3.4" fill="none" stroke-linecap="round"/>',
+  boca:'<path d="M74 100q6 4 12 0" stroke="#7A3328" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  frente:'<path d="M62 94c6-6 12-6 18-2 6-4 12-4 18 2-6 4-12 3-18 0-6 3-12 4-18 0Z" fill="#E4E6E9"/><circle cx="92" cy="78" r="10.5" fill="none" stroke="#0E2A47" stroke-width="2.4"/><path d="M102 82q8 10 4 26" stroke="#0E2A47" stroke-width="1.6" fill="none"/>'},
+ holga:{n:'Holga Gura',piel:'#B9784F',sombra:'#9C6140',pelo:'#2A1810',fondo:'#6A4CE2',ropa:'#F2F4F6',
+  deco:'<g fill="none" stroke="#ffffff66" stroke-width="3" stroke-linecap="round"><path d="M120 30a16 16 0 0 1 22 10"/><path d="M144 48a16 16 0 0 1-22 8"/></g><path d="M139 36l4 4 4-5M127 56l-5-3-3 5" stroke="#ffffff66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  cuello:'<path d="M60 120q20 14 40 0" stroke="#00A79D" stroke-width="5" fill="none"/>',
+  atras:'<circle cx="80" cy="30" r="15" fill="#2A1810"/><path d="M45 72c-8 22-8 42 1 52 6 6 14 4 16-2h36c2 6 10 8 16 2 9-10 9-30 1-52Z" fill="#2A1810"/>',
+  pelo2:'<path d="M46 76c-2-26 14-42 34-42s36 16 34 42c-8-14-20-22-34-24-8 10-20 18-34 24Z" fill="#2A1810"/>',
+  frente:'<circle cx="47" cy="92" r="3.6" fill="#F2A900"/><circle cx="113" cy="92" r="3.6" fill="#F2A900"/><path d="M60 67q7-4 13 0M86 67q7-4 13 0" stroke="#2A1810" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  cejas:' '}};
+
+const AGR=[['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>','Nada visible sin una persona','Notas, comentarios y cuestionarios quedan ocultos hasta que alguien del equipo los revisa y los publica.'],
+ ['<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>','Las rúbricas del curso','Califican con los mismos criterios del equipo docente, y cada comentario dice en qué criterio se perdieron los puntos.'],
+ ['<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>','Datos protegidos','Este sitio solo muestra promedios. Lo individual se abre con el código y la clave de cada estudiante, o con la clave del equipo.'],
+ ['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="m15 17 2 2 4-4"/>','El equipo tiene la última palabra','Cualquier nota se puede revisar y corregir, antes y después de publicarla.']];
+function agentes(){const G=O.AGENTES||[];
+ $('#agFaces').innerHTML=G.map((a,i)=>`<span class="af af${i}">${cara(AG_CARAS[a.k],'h'+i)}<b>${esc(a.n)}</b></span>`).join('');
+ $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div></dl><p class="agd">${esc(a.det)}</p></div></article>`).join('');
+ $('#agRules').innerHTML=AGR.map(([ic,t,d])=>`<div><i>${icS(ic)}</i><h3>${t}</h3><p>${d}</p></div>`).join('')}
+async function equipo(){
+ const lk=[['#seguimiento','Seguimiento de estudiantes','Intentos de preparciales y cuestionarios personalizados por estudiante.','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ['#tablero','Tablero del semestre','Promedios por semana y por sección, con la vista del equipo.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
+  ['#agentes','Agentes del curso','Qué hace cada agente y en qué estado está.','<circle cx="12" cy="9" r="5"/><path d="M5 21c.8-3.6 3.6-6 7-6s6.2 2.4 7 6"/><path d="M10 9h.01M14 9h.01"/>'],
+  ['https://bloqueneon.uniandes.edu.co/','Bloque Neón','Libro de calificaciones, buzones y cuestionarios del curso.','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',1]];
+ $('#eqLinks').innerHTML=lk.map(([h,t,d,ic,ext])=>`<a class="eql" href="${h}"${ext?' target="_blank" rel="noopener"':''}><i>${icS(ic)}</i><b>${t}</b><span>${d}</span></a>`).join('');
+ $('#eqAg').innerHTML=(O.AGENTES||[]).map((a,i)=>`<a class="eqm" href="#agentes"><span class="fc">${cara(AG_CARAS[a.k],'e'+i)}</span><span class="tx"><b>${esc(a.n)}</b><small>${esc(a.rol)}</small></span><span class="ags ${a.est}">${esc(a.estT)}</span></a>`).join('');
+ const pe=$('#eqPend');pe.innerHTML='<p class="note">Cargando…</p>';let Q=[];
+ try{if(!EQ&&profKey){const env=await getJSON('data/equipo.json');if(env&&env.ct)EQ=await abrirSobre(env)}Q=(EQ&&EQ.cuestionarios)||[]}catch(e){}
+ const pd=Q.filter(x=>!x.visible);
+ pe.innerHTML=pd.length?`<ul class="eqp">${pd.map(x=>`<li><b>${esc(x.actividad)} · ${esc(x.seccion)}</b><span>Cuestionarios personalizados: ${esc(x.estudiante)}. ${esc(x.estado)}. Se activan en Cuestionarios de Bloque Neón cuando el equipo decida abrirlos.</span></li>`).join('')}</ul>`:'<p class="note">No hay nada pendiente por publicar.</p>'}
+
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','integrantes','reglamento','ingresar','configurar','tablero','preparciales','banco','resultados','seguimiento'];
+const VIEWS=['inicio','integrantes','reglamento','agentes','ingresar','configurar','tablero','preparciales','banco','resultados','seguimiento','equipo'];
 let pending=null;
 function route(){let v=(location.hash||'#inicio').slice(1);if(!VIEWS.includes(v))v='inicio';
  const sec=document.getElementById('v-'+v);
@@ -248,16 +324,19 @@ function route(){let v=(location.hash||'#inicio').slice(1);if(!VIEWS.includes(v)
  if(sec.hasAttribute('data-prof')&&!(ses&&ses.rol==='prof'&&profKey)){pending=v;v='ingresar'}
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  $$('.menu a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(location.hash.slice(1)||'inicio')?'page':'false'));
- $('#menu').classList.remove('open');$('#burg').setAttribute('aria-expanded','false');window.scrollTo(0,0);
+ $('#menu').classList.remove('open');$('#burg').setAttribute('aria-expanded','false');grpClose();$$('.grp').forEach(g=>g.classList.toggle('cur',!!g.querySelector('a[aria-current=page]')));window.scrollTo(0,0);
  if(v==='ingresar'){$('#noKey').hidden=!!LLAVE;$('#gateKick').textContent=pending?'Necesitas ingresar para ver esta sección':'Ingreso';gTab(pending==='seguimiento'?'P':'E')}
  if(v==='configurar'&&LLAVE&&!PKRAW){location.hash='#ingresar';return}
  if(v==='configurar'){$('#fCfg').hidden=false;$('#cOut').hidden=true;$('#cMode').textContent=PKRAW?'Agrega un integrante del equipo o cambia tu clave. Al terminar, el bloque reemplaza a data/llave.json.':'Crea el primer usuario del equipo.'}
- if(v==='tablero')tablero();if(v==='resultados'){myLog();calcOut()}if(v==='seguimiento')seguimiento();reveal();
+ if(v==='tablero')tablero();if(v==='resultados'){myLog();calcOut()}if(v==='seguimiento')seguimiento();if(v==='equipo')equipo();reveal();
  if(ses&&ses.rol==='est'&&sec.hasAttribute('data-auth'))logEv('ver',v)}
-function after(){setWho();const go=pending||'tablero';pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
+function after(){setWho();const go=pending||(ses&&ses.rol==='prof'?'equipo':'tablero');pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
 
 /* ---------- Eventos ---------- */
 $('#burg').addEventListener('click',()=>{const o=$('#menu').classList.toggle('open');$('#burg').setAttribute('aria-expanded',o)});
+function grpClose(){$$('.grp').forEach(x=>{x.classList.remove('open');x.querySelector('.gb').setAttribute('aria-expanded','false')})}
+$$('.gb').forEach(b=>b.addEventListener('click',()=>{const g=b.parentElement,o=!g.classList.contains('open');grpClose();g.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}));
+document.addEventListener('click',e=>{if(!e.target.closest('.grp'))grpClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')grpClose()});
 function gTab(k){$('#gtE').setAttribute('aria-selected',k==='E');$('#gtP').setAttribute('aria-selected',k==='P');$('#gpE').hidden=k!=='E';$('#gpP').hidden=k!=='P'}
 $('#gtE').addEventListener('click',()=>gTab('E'));$('#gtP').addEventListener('click',()=>gTab('P'));
 $('#v-reglamento').addEventListener('click',e=>{const ev=e.target.closest('[data-ev]');if(ev){const i=+ev.dataset.ev;evSel=evSel===i?-1:i;pie();return}
@@ -305,7 +384,7 @@ window.addEventListener('hashchange',route);
 if(ses&&ses.rol==='prof'){ses=null;store.del('opti.ses')} /* la clave del equipo se pide en cada visita */
 if(ses&&ses.rol==='est'&&ses.codigo)$('#rCod').value=ses.codigo;
 $('#buzon').innerHTML=how();
-home();team();reglamento();calc();prepR();banco();setWho();route();
+home();team();reglamento();agentes();calc();prepR();banco();setWho();route();
 Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),getJSON('data/llave.json')]).then(([t,r,k])=>{
  if(t&&t.acts){T=t;A=Math.max(0,T.acts.map(a=>a.done).lastIndexOf(true));home();if(!$('#v-tablero').hidden)tablero()}
  if(r){RES=r.res||[];RES_META=r.meta||{}}

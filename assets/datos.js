@@ -94,15 +94,23 @@ const IAQ=[
 /* Ejemplo de calificación por restricción (parte abierta del examen) */
 const EJ={t:'Capacidad de cada bodega',fx:'∑<sub>i∈I</sub> x<sub>ij</sub> ≤ Q<sub>j</sub>',par:'Q<sub>j</sub>: capacidad de la bodega j',e:['Falta el «para todo j ∈ J»: sin él la restricción no dice para qué bodegas aplica. Se descuenta por mal uso del «para todo».','Q<sub>j</sub> no tiene unidades: ¿unidades de producto, toneladas, cajas? Se descuenta por no definir unidades.']};
 const ATENCION=[
- ['Horarios de atención','Con reserva en Bookings, en franjas cortas.'],
- ['Correo del curso','equipooptimizacion@uniandes.edu.co, solo para temas administrativos.'],
- ['Material','Todo se publica en Bloque Neón: los talleres se abren antes de la primera sección y los cuestionarios quedan abiertos una semana.'],
- ['Si faltas a una evaluación','Envía la excusa al correo del curso dentro de los 3 días siguientes (artículo 45 del reglamento de pregrado). Las evaluaciones no presentadas se manejan según el artículo 51.'],
- ['Si quieres reclamar una nota','Tienes 4 días hábiles después de que se publica (artículo 64).']];
+ ['Horarios de atención','Con reserva en Bookings, en franjas cortas.','cal'],
+ ['Correo del curso','equipooptimizacion@uniandes.edu.co, solo para temas administrativos.','mail'],
+ ['Material','Todo se publica en Bloque Neón: los talleres se abren antes de la primera sección y los cuestionarios quedan abiertos una semana.','doc'],
+ ['Si faltas a una evaluación','Envía la excusa al correo del curso dentro de los 3 días siguientes (artículo 45 del reglamento de pregrado). Las evaluaciones no presentadas se manejan según el artículo 51.','alert','3','días'],
+ ['Si quieres reclamar una nota','Tienes 4 días hábiles después de que se publica (artículo 64).','flag','4','días hábiles']];
 /* Fotos de los problemas del banco */
 const FOTOS={b01:'prob-b01',b02:'prob-b02',b03:'news-heladeria',b04:'prob-b04',b05:'prob-b05',b06:'prob-b06',b07:'prob-b07',b08:'tile-banco',b09:'prob-b09',b10:'news-reparto',b11:'prob-b11'};
+/* Agentes del curso (estado real al 2026-12-10) */
+const AGENTES=[
+ {k:'simon',n:'Simón Plex',rol:'Corrige las complementarias',nom:'Su nombre viene del método símplex: así como él va de vértice en vértice, Simón va de criterio en criterio hasta la nota.',cuando:'Cada jueves, después de las complementarias.',lee:'Las entregas de cada sección en los buzones de Bloque Neón, incluido el código, que corre para revisar resultados.',deja:'La nota de cada estudiante con comentarios por criterio, oculta en el libro de calificaciones. El asistente de la sección la revisa y la hace visible.',est:'ok',estT:'Probado en piloto',det:'Ya calificó el Lab de implementación 1 en dos secciones y probó subir notas ocultas con comentarios.'},
+ {k:'julian',n:'Julián',rol:'Corrige los preparciales',nom:'El que trabaja de noche: a las 8:00 p. m. revisa todo lo que llegó durante el día.',cuando:'Todos los días a las 8:00 p. m.',lee:'Los intentos del buzón «Preparciales» de Bloque Neón, en foto, PDF o Word.',deja:'La nota, los comentarios por criterio y la solución en Resultados, que solo se abren con el código y la clave de la hoja. También devolverá el PDF comentado.',est:'prep',estT:'En preparación',det:'El corrector y la publicación cifrada de resultados están listos; falta ponerlo a correr cada noche con la cuenta del curso.'},
+ {k:'dualberto',n:'Dualberto',rol:'Hace los cuestionarios personalizados',nom:'Viene del problema dual: a cada solución le hace las preguntas del otro lado.',cuando:'Al cerrar cada proyecto o laboratorio.',lee:'El código y el informe que entregó cada estudiante o pareja.',deja:'Un cuestionario por estudiante en Bloque Neón, con 3 o 4 preguntas sobre su propio trabajo, una gráfica hecha con su código y una pregunta de sustentación. Queda oculto y con acceso solo para ese estudiante.',est:'ok',estT:'Probado',det:'Ya creó los cuestionarios del Lab de implementación 1, uno por estudiante, y siguen ocultos hasta que el equipo los active.'},
+ {k:'holga',n:'Holga Gura',rol:'Mantiene el sitio al día con Bloque Neón',nom:'Viene de la holgura: se asegura de que ningún dato se quede atrás.',cuando:'Cada noche, después de Julián.',lee:'Bloque Neón: calendario, contenido, inscritos y libro de calificaciones, solo en promedios.',deja:'El tablero, las cifras de la portada, las fechas y las novedades de este sitio, sin datos de ningún estudiante.',est:'cons',estT:'En construcción',det:'Hoy esas cifras se actualizan a mano; Holga las tomará directo de Bloque Neón.'}];
+/* Etiquetas de los semestres en Integrantes */
+const SEMLBL={'2027-10':'Próximo semestre','2026-20':'Este semestre'};
 /* Cifras de la portada (solo agregados) */
 const CIFRAS={estudiantes:137,semEst:'2026-20'};
 const BUZON='';
-return{TEMAS,P,EQUIPO,REGLAS,WEEKS,PREP,BUZON,EVAL,PROGRAMA,LINEA,IAQ,EJ,ATENCION,FOTOS,CIFRAS};
+return{TEMAS,P,EQUIPO,REGLAS,WEEKS,PREP,BUZON,EVAL,PROGRAMA,LINEA,IAQ,EJ,ATENCION,FOTOS,CIFRAS,AGENTES,SEMLBL};
 })();
