@@ -8,7 +8,7 @@
 <meta name="description" content="Curso IIND 2501 Modelado en Optimización: equipo, reglamento, tablero del semestre, preparciales y banco de problemas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261210d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='6' fill='%2300A79D'/%3E%3Cpath d='M9 33V17l10-8 16 5-2 19Z' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='35' cy='14' r='4' fill='%23F2A900'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -86,7 +86,9 @@
 <!-- INTEGRANTES -->
 <section class="view" id="v-integrantes" hidden>
  <div class="hero sm"><svg aria-hidden="true"><use href="#sHero"/></svg><div class="veil"></div><div class="tx"><span class="kick">Equipo docente</span><h1>Integrantes</h1><p>Profesores, asistentes graduados y monitores que acompañan el curso.</p></div></div>
- <section class="band teal"><div class="in"><div class="segw"><div class="seg" id="semSeg" role="group" aria-label="Semestre"></div></div><div class="team" id="team"></div><p class="note" style="text-align:center;margin-top:28px" id="teamNote"></p></div></section>
+ <div class="band teal tsem" id="semW" hidden><div class="in segw"><div class="seg" id="semSeg" role="group" aria-label="Semestre"></div></div></div>
+ <div id="teamWrap"></div>
+ <p class="note tnote" id="teamNote"></p>
 </section>
 
 <!-- REGLAMENTO -->
@@ -102,7 +104,7 @@
   <div class="pan"><h3>Soy estudiante</h3><p class="lead">No necesitas clave. Con tu código el equipo puede acompañar tu preparación.</p>
    <form id="fEst"><label>Código de estudiante<input id="eCod" inputmode="numeric" pattern="[0-9]{6,12}" required autocomplete="off"></label><label>Nombre con el que quieres que te saludemos (opcional)<input id="eName" autocomplete="given-name"></label><span class="err" id="eErr"></span><button class="btn">Entrar</button></form></div>
   <div class="pan"><h3>Soy del equipo docente</h3><p class="lead">Profesores, asistentes y doble monitor. Entras con tu usuario y la clave del equipo.</p>
-   <form id="fProf"><label>Usuario<input id="pUser" required autocomplete="username" inputmode="numeric"></label><label>Clave<input id="pKey" type="password" required autocomplete="current-password"></label><span class="err" id="pErr"></span><button class="btn">Entrar</button></form>
+   <form id="fProf"><label>Usuario<input id="pUser" required autocomplete="username" inputmode="numeric" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Clave<span class="pw"><input id="pKey" type="password" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pwt" id="pShow" aria-pressed="false">Mostrar</button></span></label><span class="err" id="pErr"></span><button class="btn" type="submit">Entrar</button></form>
    <p class="note" id="noKey" hidden>El equipo aún no ha creado su clave. <a href="#configurar">Crear la primera clave</a></p></div>
  </div></section>
 </section>
@@ -187,8 +189,13 @@
  <div class="dlgH"><span id="dlgT"></span><button id="dlgX">Cerrar</button></div>
  <div class="dlgB"><div id="dlgEn" class="en"></div><div id="dlgCr"></div><p class="note" id="dlgTimer"></p><p id="dlgHow"></p></div>
 </div></div>
+<div id="pDlg" class="dlg pdl" hidden role="dialog" aria-modal="true" aria-labelledby="pdN"><div class="dlgIn pd">
+ <div class="pdTop"><div class="pdPh" id="pdPh"></div><div class="pdHd"><span class="pdG" id="pdG"></span><h2 id="pdN"></h2><p class="pdT" id="pdT"></p><p class="pdE" id="pdE"></p><p class="pdD" id="pdD"></p></div><button type="button" class="pdX" id="pdX" aria-label="Cerrar">×</button></div>
+ <div class="pdTabs" id="pdTabs" role="tablist" aria-label="Hoja de vida"></div>
+ <div class="pdB" id="pdB" role="tabpanel"></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/datos.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/datos.js?v=20261210d"></script>
+<script src="assets/app.js?v=20261210d"></script>
 </body>
 </html>
