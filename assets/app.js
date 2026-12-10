@@ -29,12 +29,28 @@ const allG=a=>a.secs.flatMap(s=>s.grades);
 const done=()=>T.acts.filter(a=>a.done);
 
 /* ---------- Sesión ---------- */
-let ses=store.get('opti.ses');let profKey=null,LLAVE=null,RES=[],RES_META={};
-function setWho(){const w=$('#who');$('#navSeg').hidden=!(ses&&ses.rol==='prof'&&profKey);
-  if(!ses){w.innerHTML='<a class="btn-in" href="#ingresar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg><span>Ingresar</span></a>';return}
-  const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg>';
-  w.innerHTML=(ses.rol==='prof'?`<a class="acct prof" href="#equipo"><i>${ico}</i><span><b>Equipo docente</b><small>Panel del equipo</small></span></a>`:`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ico}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`)+'<button class="out" id="out">Salir</button>';
-  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;store.del('opti.ses');setWho();location.hash='#inicio'}}
+let ses=store.get('opti.ses');let profKey=null,LLAVE=null,llaveLista=false,RES=[],RES_META={};
+const isTeam=()=>!!ses&&(ses.rol==='prof'||ses.rol==='admin');
+const ROL={est:'Estudiante',prof:'Equipo docente',admin:'Administrador'};
+const ICO_U='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg>';
+function grpH(id,t,items){return`<div class="grp"><button type="button" class="gb" id="gb${id}" aria-expanded="false" aria-controls="gm${id}">${t}</button><div class="gm" id="gm${id}">${items.map(([h,b,sm])=>`<a href="#${h}"><b>${b}</b><small>${sm}</small></a>`).join('')}</div></div>`}
+const GEN=[['objetivo','El objetivo','Para qué hacemos esto'],['integrantes','Integrantes','Profesores, asistentes y doble monitor'],['reglamento','Reglamento','Evaluación, reglas e IA'],['calendario','Calendario','Semanas, entregas y exámenes']];
+function navItems(){const r=ses&&ses.rol;
+ if(!r)return'<a href="#inicio">Inicio</a>';
+ if(r==='est')return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+'<a href="#preparciales">Preparciales</a><a href="#banco">Banco de problemas</a><a href="#resultados">Resultados</a>';
+ return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+grpH(2,'Acompañamiento',[['tablero','Tablero','Cómo va el semestre'],['resultados','Resultados','Calculadora y retroalimentación'],['seguimiento','Seguimiento','Intentos por estudiante']])+grpH(3,'Banco de problemas',[['preparciales','Preparciales','Parciales anteriores y simulacros'],['banco','Banco de problemas','Problemas por tema, con criterios']])+'<a href="#agentes">Agentes</a>'}
+function setWho(){const r=ses&&ses.rol;
+ document.body.classList.remove('r-none','r-est','r-prof','r-admin');document.body.classList.add('r-'+(r||'none'));document.body.classList.toggle('r-team',isTeam());
+ $('#menu').innerHTML=navItems()+'<span class="who" id="who"></span>';const w=$('#who');
+ if(!r){w.innerHTML=`<a class="btn-in" href="#entrar">${ICO_U}<span>Ingresar</span></a>`}
+ else{w.innerHTML=(r==='est'?`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ICO_U}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`:`<a class="acct prof" href="#equipo"><i>${ICO_U}</i><span><b>${ROL[r]}</b><small>Panel del equipo</small></span></a>`)+'<button class="out" id="out">Salir</button>';
+  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;store.del('opti.ses');setWho();location.hash='#inicio';route()}}
+ $('#heroActs').innerHTML=!r?'<a class="btn gold" href="#entrar">Elegir cómo entrar</a>':r==='est'?'<a class="btn gold" href="#preparciales">Practicar para el parcial</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>':'<a class="btn gold" href="#equipo">Ir al panel del equipo</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>';
+ const L=a=>a.map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
+ $('#ft2').innerHTML=r?'<b>Generalidades del curso</b>'+L(GEN.map(g=>['#'+g[0],g[1]]))+'<a href="assets/programa-IIND2501-2026-20.pdf" download>Programa del curso</a>':'<b>Ingreso</b><a href="#entrar">Elegir cómo entrar</a><a href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Bloque Neón</a>';
+ $('#ft3').innerHTML=!r?'':r==='est'?'<b>Estudiante</b>'+L([['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#resultados','Resultados']]):'<b>Equipo docente</b>'+L([['#equipo','Panel del equipo'],['#tablero','Tablero'],['#seguimiento','Seguimiento'],['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#agentes','Agentes']]);
+ markNav()}
+function markNav(){const h='#'+(location.hash.slice(1)||'inicio');$$('.menu a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===h?'page':'false'));$$('.grp').forEach(g=>g.classList.toggle('cur',!!g.querySelector('a[aria-current=page]')))}
 function logEv(tipo,id){if(!ses||ses.rol!=='est')return;const l=store.get('opti.log')||[];l.push({t:Date.now(),tipo,id});store.set('opti.log',l.slice(-400))}
 
 /* ---------- Cripto (WebCrypto) ---------- */
@@ -188,11 +204,10 @@ function tablero(){const d=done(),g=d.flatMap(allG),m=mean(g),last=d[d.length-1]
  const best=d.length?[...d].sort((a,b)=>mean(allG(b))-mean(allG(a)))[0]:null;
  $('#tH1').textContent=d.length?`Promedio ${f2(m)} tras ${d.length} semanas`:'Tablero del semestre';
  $('#tLead').textContent=T.ejemplo?'Datos de ejemplo hasta la primera corrida del jueves. Simón Plex califica con las rúbricas del curso y cada asistente publica las notas en Bloque Neón.':'Calificación semanal con las rúbricas del curso, revisada por el equipo.';
- $('#tKick').textContent=ses&&ses.rol==='prof'?'Vista del equipo docente':'Vista de estudiantes · solo promedios';
+ $('#tKick').textContent='Acompañamiento · vista del equipo docente';
  const dl=ml!=null&&mp!=null?ml-mp:null;
  $('#kpis').innerHTML=[[g.length.toLocaleString('es-CO'),'entregas calificadas',`${d.length} de 16 semanas`,''],[f2(m),'promedio general sobre 5,0',dl==null?'':`${dl>=0?'↑':'↓'} ${f2(Math.abs(dl))} frente a la semana anterior`,dl==null?'':dl>=0?'up':'dn'],[g.length?Math.round(low/g.length*100)+' %':'—','de las entregas por debajo de 3,0',`${low.toLocaleString('es-CO')} entregas`,''],[best?'Semana '+best.w:'—','la mejor semana',best?best.name:'','']].map(([n,l,e,c])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span>${e?`<em class="${c}">${esc(e)}</em>`:''}</div>`).join('');
- chart('trend',drawTrend);heat();sel();act();$('#projTab').innerHTML=projCards();
- $('#tFoot').textContent=ses&&ses.rol==='prof'?'Estás en la vista del equipo. El detalle por estudiante está en Seguimiento y en los ítems de calificación de Bloque Neón.':'Esta vista muestra solo promedios por sección y semana: no muestra estudiantes, notas individuales ni comentarios.'}
+ chart('trend',drawTrend);heat();sel();act()}
 function drawTrend(){const s=$('#trend'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=34,pr=46,pt=14,pb=30,xs=i=>pl+(W-pl-pr)*(i/15),ys=v=>pt+(H-pt-pb)*(1-(v-2)/3);
  let o='<defs><linearGradient id="tgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00A79D" stop-opacity=".18"/><stop offset="1" stop-color="#00A79D" stop-opacity="0"/></linearGradient></defs>';
  [2,3,4,5].forEach(v=>{o+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(v)}" y2="${ys(v)}" stroke="#EDF1F3"/><text x="${pl-10}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="#7A8791">${v},0</text>`});
@@ -299,46 +314,83 @@ const AGR=[['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle
  ['<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>','Las rúbricas del curso','Califican con los mismos criterios del equipo docente, y cada comentario dice en qué criterio se perdieron los puntos.'],
  ['<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>','Datos protegidos','Este sitio solo muestra promedios. Lo individual se abre con el código y la clave de cada estudiante, o con la clave del equipo.'],
  ['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="m15 17 2 2 4-4"/>','El equipo tiene la última palabra','Cualquier nota se puede revisar y corregir, antes y después de publicarla.']];
+const GH='https://github.com/asanchezc234/modelado-optimizacion/tree/main/';
+function carpeta(a){const c=a.carpeta;const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
+ return c?`<div class="agf"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>${esc(c.desc||'Instrucciones, horario y scripts del agente.')}</small></div><div class="agfa"><a class="btn line sm" href="${GH}${c.ver}" target="_blank" rel="noopener">Abrir carpeta</a><a class="btn sm" href="${c.zip}" download>Descargar (.zip)</a></div></div>`:`<div class="agf off"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>En preparación: aquí vas a poder abrir sus instrucciones y descargar su carpeta.</small></div></div>`}
 function agentes(){const G=O.AGENTES||[];
  $('#agFaces').innerHTML=G.map((a,i)=>`<span class="af af${i}">${cara(AG_CARAS[a.k],'h'+i)}<b>${esc(a.n)}</b></span>`).join('');
- $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div></dl><p class="agd">${esc(a.det)}</p></div></article>`).join('');
+ $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div></dl><p class="agd">${esc(a.det)}</p>${carpeta(a)}</div></article>`).join('');
  $('#agRules').innerHTML=AGR.map(([ic,t,d])=>`<div><i>${icS(ic)}</i><h3>${t}</h3><p>${d}</p></div>`).join('')}
 async function equipo(){
  const lk=[['#seguimiento','Seguimiento de estudiantes','Intentos de preparciales y cuestionarios personalizados por estudiante.','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ['#tablero','Tablero del semestre','Promedios por semana y por sección, con la vista del equipo.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
   ['#agentes','Agentes del curso','Qué hace cada agente y en qué estado está.','<circle cx="12" cy="9" r="5"/><path d="M5 21c.8-3.6 3.6-6 7-6s6.2 2.4 7 6"/><path d="M10 9h.01M14 9h.01"/>'],
   ['https://bloqueneon.uniandes.edu.co/','Bloque Neón','Libro de calificaciones, buzones y cuestionarios del curso.','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',1]];
- $('#eqLinks').innerHTML=lk.map(([h,t,d,ic,ext])=>`<a class="eql" href="${h}"${ext?' target="_blank" rel="noopener"':''}><i>${icS(ic)}</i><b>${t}</b><span>${d}</span></a>`).join('');
+ if(ses&&ses.rol==='admin')lk.splice(3,0,['#configurar','Claves del equipo','Agregar un integrante o cambiar la clave de acceso.','<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>']);
+ $('#eqLinks').classList.toggle('five',lk.length>4);$('#eqLinks').innerHTML=lk.map(([h,t,d,ic,ext])=>`<a class="eql" href="${h}"${ext?' target="_blank" rel="noopener"':''}><i>${icS(ic)}</i><b>${t}</b><span>${d}</span></a>`).join('');
  $('#eqAg').innerHTML=(O.AGENTES||[]).map((a,i)=>`<a class="eqm" href="#agentes"><span class="fc">${cara(AG_CARAS[a.k],'e'+i)}</span><span class="tx"><b>${esc(a.n)}</b><small>${esc(a.rol)}</small></span><span class="ags ${a.est}">${esc(a.estT)}</span></a>`).join('');
  const pe=$('#eqPend');pe.innerHTML='<p class="note">Cargando…</p>';let Q=[];
  try{if(!EQ&&profKey){const env=await getJSON('data/equipo.json');if(env&&env.ct)EQ=await abrirSobre(env)}Q=(EQ&&EQ.cuestionarios)||[]}catch(e){}
  const pd=Q.filter(x=>!x.visible);
  pe.innerHTML=pd.length?`<ul class="eqp">${pd.map(x=>`<li><b>${esc(x.actividad)} · ${esc(x.seccion)}</b><span>Cuestionarios personalizados: ${esc(x.estudiante)}. ${esc(x.estado)}. Se activan en Cuestionarios de Bloque Neón cuando el equipo decida abrirlos.</span></li>`).join('')}</ul>`:'<p class="note">No hay nada pendiente por publicar.</p>'}
 
+/* ---------- Calendario ---------- */
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const dP=t=>{const[a,m,d]=t.split('-').map(Number);return new Date(a,m-1,d)},dAdd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dK=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+function semanas(){const C=O.CAL,s0=dP(C.inicio),W=[];for(let n=1;n<=16;n++){const off=(n-1)*7+(n>C.receso?7:0);W.push({n,ini:dAdd(s0,off),fin:dAdd(s0,off+4)})}return W}
+function rango(a,b){return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MES[a.getMonth()]}`:`${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}`}
+function calendario(){const F=O.FECHAS||[],hoy=new Date(),h0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+ $('#calKick').textContent='Calendario '+O.CAL.sem;
+ const ult=dP((F[F.length-1][1]||F[F.length-1][0]));
+ $('#calNote').textContent=h0>ult?`El semestre ${O.CAL.sem} ya terminó. Las fechas de 2027-10 se publican aquí cuando salga el programa nuevo.`:'Las fechas clave del semestre. Con el botón las agregas todas a tu calendario.';
+ $('#calKey').innerHTML=F.map(([a,b,t,k,d])=>{const A=dP(a),B=b?dP(b):A,dd=Math.round((A-h0)/864e5),st=B<h0?'Ya pasó':dd<=0?'Esta semana':dd===1?'Mañana':`En ${dd} días`;
+  return`<article class="fk ${k}${B<h0?' past':''}"><div class="fkd${b?' rg':''}"><b>${A.getDate()}${b?`<span>–${B.getDate()}</span>`:''}</b><small>${MES[A.getMonth()]}${b&&B.getMonth()!==A.getMonth()?'–'+MES[B.getMonth()]:''}</small></div><div class="fkb"><h3>${esc(t)}</h3><p>${esc(d)}</p><em>${b?`${DIA[A.getDay()]} a ${DIA[B.getDay()]}`:DIA[A.getDay()]} · ${st}</em></div></article>`}).join('');
+ const W=semanas(),ev=w=>F.filter(([a,b])=>{const A=dP(a),B=b?dP(b):A;return A<=dAdd(w.fin,2)&&B>=w.ini});
+ let o='',mes=-1;W.forEach(w=>{if(w.ini.getMonth()!==mes){mes=w.ini.getMonth();o+=`<h3 class="agm">${MESL[mes]}</h3>`}
+  if(w.n===O.CAL.receso+1){const r=F.find(f=>f[3]==='re');if(r)o+=`<div class="agr2 re"><span class="agn2">—</span><span class="agd2">${rango(dP(r[0]),dP(r[1]))}</span><span class="agt2"><b>Semana de receso</b><small>Sin clases</small></span><span class="age2"></span></div>`}
+  const cur=h0>=w.ini&&h0<=dAdd(w.fin,2),wk=(O.WEEKS||[]).find(x=>x[0]===w.n),tema=(O.CAL.comp||{})[w.n]||(wk?wk[1]:'');
+  o+=`<div class="agr2${cur?' cur':''}"><span class="agn2">${w.n}</span><span class="agd2">${rango(w.ini,w.fin)}</span><span class="agt2"><b>${esc(tema)}</b><small>Complementaria de la semana ${w.n}</small></span><span class="age2">${ev(w).filter(e=>e[3]!=='re').map(e=>`<i class="${e[3]}">${esc(e[2])}</i>`).join('')}</span></div>`});
+ $('#calWeeks').innerHTML=o}
+function ics(){const F=O.FECHAS||[],st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Uniandes//Modelado en Optimizacion//ES','CALSCALE:GREGORIAN'];
+ F.forEach(([a,b,t,k,d],i)=>{const A=dP(a),B=dAdd(b?dP(b):A,1);L.push('BEGIN:VEVENT',`UID:iind2501-${O.CAL.sem}-${i}@modelado-optimizacion`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${dK(A)}`,`DTEND;VALUE=DATE:${dK(B)}`,`SUMMARY:IIND2501 · ${t}`,`DESCRIPTION:${d.replace(/[,;]/g,m=>'\\'+m)}`,'END:VEVENT')});
+ L.push('END:VCALENDAR');const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=`calendario-IIND2501-${O.CAL.sem}.ics`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('Descargando las fechas')}
+
+/* ---------- Elegir rol ---------- */
+let pickRol='';
+function pick(r){pickRol=r;const R=$('#rols');R.dataset.sel=r;$$('.rol').forEach(c=>{const on=c.dataset.rol===r;c.classList.toggle('on',on);c.querySelector('.rbtn').hidden=on});
+ $('#fEst').hidden=r!=='est';const fp=$('#fProf');
+ if(r==='prof'||r==='admin'){$(`.rol[data-rol="${r}"] .rslot`).appendChild(fp);fp.hidden=false;$('#noKey').hidden=!!LLAVE;$('#pErr').textContent='';setTimeout(()=>$('#pUser').focus(),60)}else{fp.hidden=true;$('#rols').after(fp)}
+ if(r==='est')setTimeout(()=>$('#eCod').focus(),60)}
+
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','integrantes','reglamento','agentes','ingresar','configurar','tablero','preparciales','banco','resultados','seguimiento','equipo'];
+const VIEWS=['inicio','objetivo','integrantes','reglamento','calendario','agentes','configurar','tablero','preparciales','banco','resultados','seguimiento','equipo'];
 let pending=null;
-function route(){let v=(location.hash||'#inicio').slice(1);if(!VIEWS.includes(v))v='inicio';
- const sec=document.getElementById('v-'+v);
- if(sec.hasAttribute('data-auth')&&!ses){pending=v;v='ingresar'}
- if(sec.hasAttribute('data-prof')&&!(ses&&ses.rol==='prof'&&profKey)){pending=v;v='ingresar'}
- $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
- $$('.menu a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(location.hash.slice(1)||'inicio')?'page':'false'));
- $('#menu').classList.remove('open');$('#burg').setAttribute('aria-expanded','false');grpClose();$$('.grp').forEach(g=>g.classList.toggle('cur',!!g.querySelector('a[aria-current=page]')));window.scrollTo(0,0);
- if(v==='ingresar'){$('#noKey').hidden=!!LLAVE;$('#gateKick').textContent=pending?'Necesitas ingresar para ver esta sección':'Ingreso';gTab(pending==='seguimiento'?'P':'E')}
- if(v==='configurar'&&LLAVE&&!PKRAW){location.hash='#ingresar';return}
+function route(){let v=(location.hash||'#inicio').slice(1),toEntrar=false;
+ if(v==='ingresar'||v==='entrar'){v='inicio';toEntrar=true}
+ if(!VIEWS.includes(v))v='inicio';
+ let sec=document.getElementById('v-'+v);
+ if(!ses&&(sec.hasAttribute('data-auth')||sec.hasAttribute('data-team')||sec.hasAttribute('data-prof'))){pending=v;v='inicio';toEntrar=true}
+ else if(ses&&!isTeam()&&(sec.hasAttribute('data-team')||sec.hasAttribute('data-prof'))){toast('Esa sección es solo para el equipo docente');v='inicio'}
+ else if(sec.hasAttribute('data-prof')&&!profKey){ses=null;store.del('opti.ses');setWho();pending=v;v='inicio';toEntrar=true}
+ if(v==='configurar'&&!(llaveLista&&!LLAVE)&&!(PKRAW&&ses&&ses.rol==='admin')){if(!ses){pending='configurar';toEntrar=true}else toast('Las claves del sitio son solo para el administrador');v='inicio'}
+ sec=document.getElementById('v-'+v);
+ $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);markNav();
+ $('#menu').classList.remove('open');$('#burg').setAttribute('aria-expanded','false');grpClose();
+ $('#rolMsg').textContent=pending?'Para ver esa sección, primero elige cómo entrar.':'Elige tu rol y te mostramos lo que necesitas.';
+ if(toEntrar&&!ses){if(pending==='seguimiento'||pending==='equipo'||pending==='tablero'||pending==='agentes')pick('prof');else if(pending==='configurar')pick('admin');requestAnimationFrame(()=>$('#entrar').scrollIntoView({behavior:'auto',block:'start'}))}else window.scrollTo(0,0);
  if(v==='configurar'){$('#fCfg').hidden=false;$('#cOut').hidden=true;$('#cMode').textContent=PKRAW?'Agrega un integrante del equipo o cambia tu clave. Al terminar, el bloque reemplaza a data/llave.json.':'Crea el primer usuario del equipo.'}
- if(v==='tablero')tablero();if(v==='resultados'){myLog();calcOut()}if(v==='seguimiento')seguimiento();if(v==='equipo')equipo();reveal();
+ if(v==='tablero')tablero();if(v==='resultados'){myLog();calcOut()}if(v==='seguimiento')seguimiento();if(v==='equipo')equipo();if(v==='calendario')calendario();reveal();
+ if(!toEntrar&&location.hash.slice(1)!==v&&history.replaceState)history.replaceState(null,'','#'+v);
  if(ses&&ses.rol==='est'&&sec.hasAttribute('data-auth'))logEv('ver',v)}
-function after(){setWho();const go=pending||(ses&&ses.rol==='prof'?'equipo':'tablero');pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
+function after(){setWho();pick('');const go=pending||(isTeam()?'equipo':'inicio');pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
 
 /* ---------- Eventos ---------- */
 $('#burg').addEventListener('click',()=>{const o=$('#menu').classList.toggle('open');$('#burg').setAttribute('aria-expanded',o)});
 function grpClose(){$$('.grp').forEach(x=>{x.classList.remove('open');x.querySelector('.gb').setAttribute('aria-expanded','false')})}
-$$('.gb').forEach(b=>b.addEventListener('click',()=>{const g=b.parentElement,o=!g.classList.contains('open');grpClose();g.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}));
-document.addEventListener('click',e=>{if(!e.target.closest('.grp'))grpClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')grpClose()});
-function gTab(k){$('#gtE').setAttribute('aria-selected',k==='E');$('#gtP').setAttribute('aria-selected',k==='P');$('#gpE').hidden=k!=='E';$('#gpP').hidden=k!=='P'}
-$('#gtE').addEventListener('click',()=>gTab('E'));$('#gtP').addEventListener('click',()=>gTab('P'));
+document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b){const g=b.parentElement,o=!g.classList.contains('open');grpClose();g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return}if(!e.target.closest('.grp'))grpClose();
+ const pk=e.target.closest('[data-pick]');if(pk){pick(pk.dataset.pick);if(!pk.dataset.pick)$('#entrar').scrollIntoView({block:'start'})}});
+$('#calIcs').addEventListener('click',ics);document.addEventListener('keydown',e=>{if(e.key==='Escape')grpClose()});
 $('#v-reglamento').addEventListener('click',e=>{const ev=e.target.closest('[data-ev]');if(ev){const i=+ev.dataset.ev;evSel=evSel===i?-1:i;pie();return}
  const tl=e.target.closest('[data-tl]');if(tl){tlSel=+tl.dataset.tl;linea();return}
  const rt=e.target.closest('[data-rt]');if(rt){rtSel=+rt.dataset.rt;rtab();return}
@@ -364,14 +416,15 @@ $('#dlgX').addEventListener('click',closeP);$('#dlg').addEventListener('click',e
 $('#fEst').addEventListener('submit',e=>{e.preventDefault();const c=$('#eCod').value.trim();if(!/^\d{6,12}$/.test(c)){$('#eErr').textContent='Escribe tu código de estudiante (solo números).';return}
  ses={rol:'est',codigo:c,nombre:$('#eName').value.trim().slice(0,40)};store.set('opti.ses',ses);logEv('ingreso','');toast('Bienvenido');after()});
 $('#fProf').addEventListener('submit',async e=>{e.preventDefault();const er=$('#pErr'),bt=$('#fProf button[type=submit]')||$('#fProf .btn');
- if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){er.textContent='Abriendo la versión segura de la página…';location.replace('https://'+location.host+location.pathname+'#ingresar');return}
+ if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){er.textContent='Abriendo la versión segura de la página…';location.replace('https://'+location.host+location.pathname+'#entrar');return}
  if(!LLAVE){er.textContent='Cargando la llave del equipo…';LLAVE=await cargarLlave();if(!LLAVE){er.textContent='No se pudo cargar la llave del equipo. Recarga la página.';return}}
  er.textContent='Verificando…';if(bt)bt.disabled=true;
  const u=normTxt($('#pUser').value),pw=$('#pKey').value,cands=[...new Set([pw,pw.trim(),normTxt(pw)])].filter(Boolean);
  const users=[...LLAVE.usuarios].sort((a,b)=>(b.u===u)-(a.u===u));let ok=null,uOk=null,soloImport=false,otro='';
  for(const ent of users){for(const c of cands){try{ok=await abrirLlave(ent.u,c);uOk=ent.u;break}catch(x){if(x&&x.claveOk){soloImport=true;uOk=ent.u;break}if(x&&x.name&&x.name!=='OperationError')otro=x.name}}if(ok||soloImport)break}
  if(bt)bt.disabled=false;
- if(ok||soloImport){profKey=ok;ses={rol:'prof',u:uOk};store.set('opti.ses',{rol:'prof'});$('#pKey').value='';er.textContent='';toast(soloImport?'Bienvenido, equipo (este navegador no abre el seguimiento cifrado)':'Bienvenido, equipo');after();return}
+ if((ok||soloImport)&&pickRol==='admin'&&!(O.ADMINS||[]).includes(uOk)){er.textContent='Este usuario es del equipo docente, pero no es administrador del sitio. Entra como equipo docente.';profKey=null;PKRAW=null;return}
+ if(ok||soloImport){profKey=ok;const rl=pickRol==='admin'?'admin':'prof';ses={rol:rl,u:uOk};store.set('opti.ses',{rol:rl});$('#pKey').value='';er.textContent='';toast(soloImport?'Bienvenido, equipo (este navegador no abre el seguimiento cifrado)':'Bienvenido, equipo');after();return}
  er.textContent=otro?('Este navegador no pudo verificar la clave ('+otro+'). Prueba con Chrome actualizado.'):'Clave incorrecta. Usa «Mostrar» para revisar lo que escribiste.'});
 $('#pShow')&&$('#pShow').addEventListener('click',()=>{const k=$('#pKey'),v=k.type==='password';k.type=v?'text':'password';$('#pShow').textContent=v?'Ocultar':'Mostrar';$('#pShow').setAttribute('aria-pressed',v)});
 $('#fCfg').addEventListener('submit',async e=>{e.preventDefault();const u=$('#cU').value.trim(),a=$('#c1').value,b=$('#c2').value,er=$('#cErr');if(!u){er.textContent='Escribe el usuario.';return}if(a.length<8){er.textContent='Usa al menos 8 caracteres.';return}if(a!==b){er.textContent='Las dos claves no coinciden.';return}
@@ -381,7 +434,7 @@ $('#resF').addEventListener('submit',async e=>{e.preventDefault();const b=$('#re
 window.addEventListener('hashchange',route);
 
 /* ---------- Arranque ---------- */
-if(ses&&ses.rol==='prof'){ses=null;store.del('opti.ses')} /* la clave del equipo se pide en cada visita */
+if(isTeam()){ses=null;store.del('opti.ses')} /* la clave del equipo se pide en cada visita */
 if(ses&&ses.rol==='est'&&ses.codigo)$('#rCod').value=ses.codigo;
 $('#buzon').innerHTML=how();
 home();team();reglamento();agentes();calc();prepR();banco();setWho();route();
@@ -389,5 +442,5 @@ Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),getJSO
  if(t&&t.acts){T=t;A=Math.max(0,T.acts.map(a=>a.done).lastIndexOf(true));home();if(!$('#v-tablero').hidden)tablero()}
  if(r){RES=r.res||[];RES_META=r.meta||{}}
  $('#resMeta').textContent=RES_META.corrida?`Última corrida: ${RES_META.corrida} · ${RES_META.n} intentos calificados.${RES_META.demo?` Para probar: código ${RES_META.demo[0]}, clave ${RES_META.demo[1]}.`:''}`:'Aún no hay corridas.';
- if(k&&k.pub&&k.usuarios)LLAVE=k;$('#noKey').hidden=!!LLAVE});
+ if(k&&k.pub&&k.usuarios)LLAVE=k;llaveLista=true;$('#noKey').hidden=!!LLAVE;if(location.hash==='#configurar')route()});
 }

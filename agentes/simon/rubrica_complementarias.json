@@ -1,0 +1,135 @@
+{
+  "_nota": "Rúbrica de complementarias propuesta por Claude y APROBADA por el equipo docente (Mauricio, 2026-12-10).",
+  "aprobada": true,
+  "escala_max": 5,
+  "criterios": [
+    {
+      "id": "datos",
+      "nombre": "Lectura de datos y conjuntos",
+      "max": 0.5,
+      "niveles": [
+        [
+          0.5,
+          "Lee los datos oficiales sin escribirlos a mano y define los conjuntos que pide el enunciado."
+        ],
+        [
+          0.25,
+          "Lee los datos pero copia valores a mano o le falta un conjunto."
+        ],
+        [
+          0,
+          "No lee los datos o los conjuntos no corresponden al problema."
+        ]
+      ]
+    },
+    {
+      "id": "parametros",
+      "nombre": "Parámetros",
+      "max": 0.5,
+      "niveles": [
+        [
+          0.5,
+          "Todos los parámetros con los índices correctos."
+        ],
+        [
+          0.25,
+          "Falta un parámetro o un índice."
+        ],
+        [
+          0,
+          "Faltan varios parámetros o están mal indexados."
+        ]
+      ]
+    },
+    {
+      "id": "variables",
+      "nombre": "Variables y su naturaleza",
+      "max": 1.0,
+      "niveles": [
+        [
+          1.0,
+          "Variables con los índices correctos y su naturaleza bien escogida (continua, entera, binaria, no negativa)."
+        ],
+        [
+          0.5,
+          "Variables correctas pero con un error de naturaleza o de índices."
+        ],
+        [
+          0,
+          "Las variables no permiten representar la decisión."
+        ]
+      ]
+    },
+    {
+      "id": "fo",
+      "nombre": "Función objetivo",
+      "max": 1.0,
+      "niveles": [
+        [
+          1.0,
+          "Sentido (max/min) y todos los términos correctos."
+        ],
+        [
+          0.5,
+          "Falta un término o un coeficiente está mal."
+        ],
+        [
+          0,
+          "Sentido equivocado o no representa el objetivo."
+        ]
+      ]
+    },
+    {
+      "id": "restricciones",
+      "nombre": "Restricciones",
+      "max": 1.5,
+      "niveles": [
+        [
+          1.5,
+          "Todas las familias de restricciones, con los cuantificadores (para todo) correctos."
+        ],
+        [
+          1.0,
+          "Un error leve en una familia (signo, índice, borde t=1)."
+        ],
+        [
+          0.5,
+          "Falta una familia completa o hay dos errores leves."
+        ],
+        [
+          0,
+          "Faltan varias familias."
+        ]
+      ]
+    },
+    {
+      "id": "resultados",
+      "nombre": "Resultados e interpretación",
+      "max": 0.5,
+      "niveles": [
+        [
+          0.5,
+          "El código corre, reporta estado y función objetivo, y los interpreta en el contexto del problema."
+        ],
+        [
+          0.25,
+          "Reporta resultados sin interpretarlos, o no coinciden con la solución oficial por un error ya penalizado arriba."
+        ],
+        [
+          0,
+          "No corre o no reporta resultados."
+        ]
+      ]
+    }
+  ],
+  "penalizaciones": [
+    [
+      "Entrega fuera del buzón o en un formato que no se puede abrir",
+      "Se califica lo que se pueda leer; se avisa al asistente en el comentario privado."
+    ],
+    [
+      "Código que no corre por un error menor (ruta del archivo, nombre de hoja)",
+      "Simón corrige solo eso para poder revisar; no suma puntos y lo dice en la retroalimentación."
+    ]
+  ]
+}

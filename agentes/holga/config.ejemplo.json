@@ -1,0 +1,10 @@
+{
+  "_nota": "Copia este archivo como config.privado.json y llena los valores. config.privado.json NUNCA se publica.",
+  "cuenta_esperada": "Nombre que devuelve whoami() en Bloque Neón",
+  "semestre": "2027-10",
+  "secciones_permitidas": [{"nombre": "Sección N", "ou": 0, "code": "AAAASS_IIND2501T_N"}],
+  "ou_unificada_no_tocar": 0,
+  "carpeta_privada": "/ruta/a/la/carpeta/privada/del/equipo",
+  "repositorio_sitio": "/ruta/al/clon/de/modelado-optimizacion",
+  "correo_informe": "equipo docente (por el chat de Claude)"
+}
