@@ -68,15 +68,31 @@ function home(){const d=done(),g=d.flatMap(allG),lab=T.acts.find(a=>a.kind=='lab
  $('#projHome').innerHTML=projCards();
  $('#statsHome').innerHTML=[[16,'semanas de curso'],[P.length,'problemas en el banco'],[d.length?f2(mean(g)):'—','promedio del semestre'],['8:00','p. m., corrección diaria']].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');reveal()}
 let sem=Object.keys(O.EQUIPO).slice(-1)[0];
-function team(){const ks=Object.keys(O.EQUIPO);$('#semSeg').innerHTML=ks.map(k=>`<button aria-pressed="${k===sem}" data-sem="${k}">${esc(k)}</button>`).join('');$('#semSeg').parentElement.hidden=ks.length<2;
- const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
- $('#team').innerHTML=O.EQUIPO[sem].map(p=>`<article class="pc" style="--c:${esc(p.c)}"><div class="av" style="--c:${esc(p.c)}">${p.f?`<img src="${esc(p.f)}" alt="">`:esc(ini(p.n))}</div><h3>${esc(p.n)}</h3><div class="role">${esc(p.r)}</div><p>${esc(p.d)}</p></article>`).join('');
- $('#teamNote').textContent=`Equipo ${sem}.`;reveal()}
+const GRP=[['prof','Profesores','teal'],['asis','Asistentes graduados','white'],['mon','Doble monitor','gray']];
+const iniN=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+function team(){const ks=Object.keys(O.EQUIPO);$('#semSeg').innerHTML=ks.map(k=>`<button aria-pressed="${k===sem}" data-sem="${k}">${esc(k)}</button>`).join('');$('#semW').hidden=ks.length<2;
+ const L=O.EQUIPO[sem];
+ const card=(p,i)=>`<button type="button" class="mc" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver más')}"><span class="ph">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="ov"><b class="nm">${esc(p.n)}</b><span class="rl">${esc(p.r)}</span><span class="mx"><span><span class="ds">${esc(p.d)}</span>${p.e?`<span class="em"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>${esc(p.e)}</span>`:''}<span class="vm">Ver más</span></span></span></span></button>`;
+ $('#teamWrap').innerHTML=GRP.map(([g,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>p.g===g);if(!ps.length)return'';return `<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg${ps.length===1?' one':''}">${ps.map(([p,i])=>card(p,i)).join('')}</div></div></section>`}).join('');
+ $('#teamNote').textContent=`Equipo ${sem}. Información tomada de las presentaciones de la primera semana del curso.`;reveal()}
+let pdLast=null;
+function openPerfil(i){const p=O.EQUIPO[sem][i];if(!p)return;pdLast=document.activeElement;const d=$('#pDlg');d.style.setProperty('--c',p.c);
+ $('#pdPh').innerHTML=(p.f?`<img src="${esc(p.f)}" alt="Foto de ${esc(p.n)}" onerror="this.remove()">`:'')+`<span class="ini">${esc(iniN(p.n))}</span>`;
+ $('#pdG').textContent=p.r;$('#pdN').textContent=p.n;$('#pdT').textContent=p.t||p.r;
+ $('#pdE').innerHTML=p.e?`<a href="mailto:${esc(p.e)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>${esc(p.e)}</a>`:'';
+ $('#pdD').textContent=p.d||'';
+ const cv=p.cv||[];$('#pdTabs').innerHTML=cv.map((c,k)=>`<button role="tab" id="pdt${k}" aria-controls="pdB" aria-selected="${k===0}" data-pt="${k}">${esc(c[0])}</button>`).join('');
+ const show=k=>{$$('#pdTabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt==k));const c=cv[k];if(!c){$('#pdB').innerHTML='';return}$('#pdB').setAttribute('aria-labelledby','pdt'+k);
+  $('#pdB').innerHTML=`<ol class="tl">${c[1].map(([y,w,o])=>`<li${y?'':' class="noy"'}><span class="yr">${esc(y)}</span><div><b>${esc(w)}</b>${o?`<span>${esc(o)}</span>`:''}</div></li>`).join('')}</ol>`};
+ $('#pdTabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)show(+b.dataset.pt)};
+ $('#pdTabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=$$('#pdTabs [role=tab]');let k=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');k=(k+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;show(k);bs[k].focus()};
+ show(0);d.hidden=false;document.body.style.overflow='hidden';$('#pdX').focus()}
+function closePerfil(){const d=$('#pDlg');if(d.hidden)return;d.hidden=true;document.body.style.overflow='';if(pdLast&&pdLast.focus)pdLast.focus()}
 function rules(){$('#toc').innerHTML=O.REGLAS.map(r=>`<a href="#reglamento" data-go="r-${r.id}">${esc(r.t)}</a>`).join('');
  $('#rules').innerHTML=O.REGLAS.map(r=>`<article class="rule" id="r-${r.id}"><h3>${esc(r.t)}</h3>${r.p?`<p>${esc(r.p)}</p>`:''}${r.w?`<div class="wt" style="grid-template-columns:${r.w.map(x=>x[1]+'fr').join(' ')}">${r.w.map(x=>`<div style="background:${x[2]}">${esc(x[0])}<br>${x[1]} %</div>`).join('')}</div>`:''}<ul>${r.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')+'<p class="note">Basado en el syllabus vigente del curso; se actualiza con cada semestre.</p>';reveal()}
 
 const io='IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
-function reveal(){if(!io)return;$$('.nc,.ec,.pc,.tile,.step,.rule,.kp').forEach(el=>{if(!el.classList.contains('rv')){el.classList.add('rv');io.observe(el)}})}
+function reveal(){if(!io)return;$$('.nc,.ec,.pc,.mc,.tile,.step,.rule,.kp').forEach(el=>{if(!el.classList.contains('rv')){el.classList.add('rv');io.observe(el)}})}
 /* ---------- Tablero ---------- */
 const charts={};const ro=new ResizeObserver(es=>es.forEach(e=>charts[e.target.id]&&charts[e.target.id]()));
 function chart(id,fn){charts[id]=fn;const s=document.getElementById(id);ro.observe(s);fn()}
@@ -171,6 +187,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(
 $('#act').addEventListener('change',e=>{A=+e.target.value;heat();act();drawTrend()});$('#sec').addEventListener('change',e=>{S=e.target.value;heat();act()});
 $('#fTema').innerHTML='<option value="">Todos</option>'+TEMAS.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
 ['#fTema','#fPar'].forEach(s=>$(s).addEventListener('change',banco));$('#fQ').addEventListener('input',banco);
+$('#teamWrap').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(c)openPerfil(+c.dataset.pi)});$('#pdX').addEventListener('click',closePerfil);$('#pDlg').addEventListener('click',e=>{if(e.target.id==='pDlg')closePerfil()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePerfil()});
 $('#dlgX').addEventListener('click',closeP);$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeP()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 $('#fEst').addEventListener('submit',e=>{e.preventDefault();const c=$('#eCod').value.trim();if(!/^\d{6,12}$/.test(c)){$('#eErr').textContent='Escribe tu código de estudiante (solo números).';return}
  ses={rol:'est',codigo:c,nombre:$('#eName').value.trim().slice(0,40)};store.set('opti.ses',ses);logEv('ingreso','');toast('Bienvenido');after()});
