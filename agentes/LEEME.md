@@ -7,8 +7,8 @@ Cinco agentes que hacen el trabajo repetitivo del curso. Cada uno es una **skill
 | **Maximus** (`maximus/`) | Corrige las complementarias con la rúbrica | Jueves, 6:00 p. m. | Nota y comentarios por criterio, **ocultos**, en Bloque Neón |
 | **Julián** (`julian/`) | Corrige los preparciales | Todos los días, 8:00 p. m. | Nota y PDF comentado en el buzón «Preparciales»; resultado cifrado en el sitio |
 | **Factibilius** (`factibilius/`) | Crea los cuestionarios personalizados | Al cerrar cada proyecto o laboratorio | Un cuestionario por estudiante, **inactivo** y solo para él o ella |
-| **Holgura** (`holgura/`) | Mantiene el sitio al día con Bloque Neón | Todos los días, 8:45 p. m. | Tablero, bitácora de los agentes, semana actual, novedades y error de la semana en el sitio, solo agregados |
-| **Dina Mica** (`dina/`) | Hace el resumen semanal y califica a los demás agentes | Lunes, 7:00 a. m. | Informe al equipo (correo, complementarias, buzón anónimo, uso del sitio, tokens, nota de cada agente) y «El error de la semana» para el sitio |
+| **Holgura** (`holgura/`) | Mantiene el sitio al día con Bloque Neón | Todos los días, 8:45 p. m. | Tablero, bitácora de los agentes, semana actual y novedades en el sitio, solo agregados |
+| **Dina Mica** (`dina/`) | Hace el resumen semanal y califica a los demás agentes | Lunes, 7:00 a. m. | Informe al equipo (correo, complementarias, buzón anónimo, uso del sitio, tokens, nota de cada agente) con «El error de la semana» y un mini ejercicio |
 
 ## Reglas comunes
 - Todo lo que escriben en Bloque Neón queda **oculto**; el asistente revisa y lo hace visible. Ningún agente publica, activa ni notifica.
