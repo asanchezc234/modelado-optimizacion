@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simón Plex · arma la retroalimentación de UNA entrega y la valida contra la rúbrica.
+"""Maximus · arma la retroalimentación de UNA entrega y la valida contra la rúbrica.
 
 Uso:  python3 retro.py calificacion.json rubrica.json  > salida.json
 calificacion.json:
@@ -30,7 +30,7 @@ def main(cal_path, rub_path):
     h = (f"<p><strong>{html.escape(cal['actividad'])} · {fmt(total)} / {fmt(rub['escala_max'])}</strong></p>"
          f"<p>{html.escape(cal['resumen'])}</p><ol>{''.join(filas)}</ol>"
          f"<p><strong>Para pensar:</strong> {html.escape(cal['para_pensar'])}</p>"
-         "<p><em>Retroalimentación preparada por Simón Plex, el corrector del curso, y revisada por tu asistente.</em></p>")
+         "<p><em>Retroalimentación preparada por Maximus, el corrector del curso, y revisada por tu asistente.</em></p>")
     priv = (f"Rúbrica: {'aprobada' if rub.get('aprobada') else 'PROPUESTA (sin aprobar)'}. "
             f"Código corrió: {'sí' if cal.get('corrio') else 'no'}. "
             f"FO estudiante: {cal.get('fo_estudiante')} / oficial: {cal.get('fo_oficial')}. "

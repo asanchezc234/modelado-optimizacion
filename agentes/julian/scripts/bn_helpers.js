@@ -3,7 +3,14 @@
 // integrado de la app de Claude), con la sesión del equipo ya iniciada. No guardan claves.
 // Todas las escrituras usan el token anti-CSRF que la propia página deja en localStorage.
 
+// MODO ENSAYO: con window.ENSAYO = true ninguna función escribe en Bloque Neón; cada escritura que
+// se habría hecho queda anotada en window.ENSAYO_LOG para el informe. Se usa para probar un agente
+// (o la cuenta del curso) sin ningún riesgo. Actívalo ANTES de cualquier otra llamada.
+window.ENSAYO = window.ENSAYO || false; window.ENSAYO_LOG = window.ENSAYO_LOG || [];
+window.enEnsayo = (que) => { if (!window.ENSAYO) return false; window.ENSAYO_LOG.push(que); return true; };
+
 window.api = async (m, u, b) => {
+  if (m !== 'GET' && enEnsayo(`${m} ${u}`)) return {status: 0, ensayo: true, body: null};
   const r = await fetch(u, {method: m, headers: {'Content-Type': 'application/json',
     'X-Csrf-Token': localStorage['XSRF.Token']}, body: b ? JSON.stringify(b) : undefined});
   const t = await r.text(); let j; try { j = JSON.parse(t) } catch (e) { j = t }
@@ -55,6 +62,7 @@ window.crearItemOculto = async (ou, nombre, max, categoriaId = 0) => {
 };
 // Escribe la nota de UN estudiante, solo si el ítem sigue oculto y el estudiante no tiene nota.
 window.ponerNota = async (ou, itemId, userId, puntos, htmlPublico, textoPrivado) => {
+  if (enEnsayo(`nota ${puntos} en ítem ${itemId} para ${userId}`)) return {ok: true, ensayo: true};
   const it = (await api('GET', `${LE}/${ou}/grades/${itemId}`)).body;
   if (!it.IsHidden) return {ok: false, motivo: 'El ítem está VISIBLE: no se escribe (crear "<Actividad> (borrador IA)")'};
   const prev = (await api('GET', `${LE}/${ou}/grades/${itemId}/values/${userId}`));
@@ -68,6 +76,7 @@ window.ponerNota = async (ou, itemId, userId, puntos, htmlPublico, textoPrivado)
 
 // ---------- Archivos del curso (imágenes para cuestionarios) ----------
 window.bnUpload = async (ou, code, blob, name) => {
+  if (enEnsayo(`subir archivo ${name} a ${ou}`)) return `/content/enforced/${ou}-${code}/${name}`;
   const k = localStorage['XSRF.Token'];
   const r = await fetch(`/d2l/api/lp/1.50/${ou}/managefiles/file/upload`, {method: 'POST', headers: {'X-Csrf-Token': k,
     'X-Upload-Content-Type': blob.type, 'X-Upload-Content-Length': String(blob.size), 'X-Upload-File-Name': name}});
@@ -101,6 +110,7 @@ window.accesoEspecial = async (ou, quizId, userId) => api('PUT', `${LE_NEW}/${ou
   {StartDate: null, EndDate: null, DueDate: null, AttemptsAllowed: {IsUnlimited: false, NumberOfAttemptsAllowed: 1}, TimeLimit: null});
 
 window.importCsv = async (ou, quizId, csv, name) => {
+  if (enEnsayo(`importar ${name} en cuestionario ${quizId}`)) return {ok: true, ensayo: true};
   const H = {Authorization: 'Bearer ' + await token()};
   const act = j => Object.fromEntries((j.actions || []).map(a => [a.name, a.href]));
   const init = await (await fetch(`/d2l/api/le/iq/${ou}/collection/2/${quizId}/parent/0/tool/50000/init`, {headers: H})).json();
@@ -134,6 +144,7 @@ window.crearBuzonOculto = async (ou, nombre, instruccionesHtml) => api('POST', `
 // La publicación por API aún no se ha visto en una corrida real: verificarla la primera noche. OJO: el comentario va como {Text, Html};
 // con {Content, Type} Bloque Neón responde 200 pero lo deja vacío.
 window.devolverPDF = async (ou, folderId, userId, pdfBlob, nombreArchivo, html, texto, puntaje = null, publicar = false) => {
+  if (enEnsayo(`devolver ${nombreArchivo} a ${userId} en buzón ${folderId}${publicar ? ' (publicado)' : ''}`)) return {ok: true, ensayo: true};
   const k = localStorage['XSRF.Token'], base = `${LE}/${ou}/dropbox/folders/${folderId}/feedback/user/${userId}`;
   const r = await fetch(base + '/upload', {method: 'POST', headers: {'X-Csrf-Token': k, 'X-Upload-Content-Type': 'application/pdf',
     'X-Upload-Content-Length': String(pdfBlob.size), 'X-Upload-File-Name': nombreArchivo}});

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dualberto · convierte las preguntas de UN estudiante en el CSV de importación de Brightspace.
+"""Factibilius · convierte las preguntas de UN estudiante en el CSV de importación de Brightspace.
 
 Uso: python3 csv_cuestionario.py preguntas.json > preguntas.csv
 preguntas.json:

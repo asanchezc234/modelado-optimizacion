@@ -8,12 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=20261210j">
+<link rel="stylesheet" href="assets/site.css?v=20261211a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='6' fill='%2300A79D'/%3E%3Cpath d='M9 33V17l10-8 16 5-2 19Z' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='35' cy='14' r='4' fill='%23F2A900'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
 
+<div class="abar" id="abar" hidden><div class="in"><span><i></i>Modo administrador</span><a href="#configurar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></svg>Claves del equipo</a></div></div>
 <header class="hd"><div class="in">
  <a class="brand" href="#inicio" aria-label="Inicio: Universidad de los Andes · Modelado en Optimización"><img class="brand-logo" src="assets/logo-uniandes-modelado.svg?v=20261210e" width="482" height="100" alt="Universidad de los Andes · Modelado en Optimización"></a>
  <button class="burg" id="burg" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
@@ -26,21 +27,32 @@
 <!-- INICIO -->
 <section class="view" id="v-inicio">
  <div class="hero home"><img class="bg" src="assets/fotos/hero-optimizacion-1600.jpg" srcset="assets/fotos/hero-optimizacion-900.jpg 900w, assets/fotos/hero-optimizacion-1600.jpg 1600w" sizes="100vw" alt="" fetchpriority="high"><div class="veil"></div>
-  <svg class="opt" viewBox="0 0 1440 640" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g class="oe"><path d="M820 470 930 380 1010 520ZM930 380 1100 300 1050 180ZM1010 520 1190 430 1100 300ZM1190 430 1360 380 1290 250ZM1100 300 1290 250 1050 180ZM1190 430 1290 250"/></g><path class="or" d="M820 470 930 380 1100 300 1290 250"/><g class="on"><circle cx="930" cy="380" r="5"/><circle cx="1010" cy="520" r="5"/><circle cx="1100" cy="300" r="5"/><circle cx="1190" cy="430" r="5"/><circle cx="1360" cy="380" r="5"/><circle cx="1050" cy="180" r="5"/></g><g class="ot"><circle cx="820" cy="470" r="8"/><circle cx="1290" cy="250" r="8"/><circle class="op" cx="820" cy="470" r="8"/><circle class="op" cx="1290" cy="250" r="8"/></g></svg>
+  <svg class="opt fr" viewBox="0 0 1440 640" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><marker id="fah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffffffb3"/></marker><clipPath id="fcl"><rect x="800" y="130" width="600" height="470"/></clipPath></defs>
+   <g transform="translate(965 372) scale(.8) translate(-800 -380)">
+   <g class="fa"><path d="M800 560H1352" marker-end="url(#fah)"/><path d="M840 600V148" marker-end="url(#fah)"/></g><text class="fax" x="1356" y="586">x₁</text><text class="fax" x="808" y="150">x₂</text>
+   <g class="fc"><path d="M770 340 1050 180"/><path d="M890 200 1250 280"/><path d="M1110 190 1310 470"/><path d="M1260 340V600"/></g>
+   <path class="fp" d="M840 560V300L980 220 1160 260 1260 400V560Z"/>
+   <g class="fv"><circle cx="840" cy="560" r="4.5"/><circle cx="840" cy="300" r="4.5"/><circle cx="980" cy="220" r="4.5"/><circle cx="1160" cy="260" r="4.5"/><circle cx="1260" cy="560" r="4.5"/></g>
+   <g clip-path="url(#fcl)"><g class="fgh"><path d="M878.4 357.7 1144.4 756.7"/><path d="M952.3 258.5 1218.3 657.5"/><path d="M1026.1 209.2 1292.1 608.2"/></g><path class="fl" d="M1100 160 1366 559"/></g>
+   <path class="fg" d="M1004 474 1082 422" marker-end="url(#fah)"/><text class="fgt" x="1090" y="416">∇z</text>
+   <g class="fo"><circle class="op" cx="1260" cy="400" r="9"/><circle class="vd" cx="1260" cy="400" r="7.5"/></g><text class="ftx" x="1278" y="392">óptimo</text></g></svg>
   <div class="tx">
   <h1><span class="lt">Modelado en</span> Optimización</h1>
   <p class="obj"><small>Objetivo de aprendizaje</small>Formular rigurosamente problemas de programación lineal y entera, e implementarlos y resolverlos con herramientas como Excel y Python con PuLP.</p>
   <div class="acts" id="heroActs"></div>
  </div></div>
- <section class="band rolb" id="entrar"><div class="in">
-  <div class="rolh"><span class="kick">Ingreso</span><h2>¿Cómo quieres entrar?</h2><p id="rolMsg">Elige tu rol y te mostramos lo que necesitas.</p></div>
-  <div class="rols" id="rols">
-   <article class="rol" data-rol="est"><div class="ri ri1"><svg viewBox="0 0 240 140" aria-hidden="true"><g class="dots"><circle cx="30" cy="30" r="1.4"/><circle cx="210" cy="24" r="1.4"/><circle cx="196" cy="116" r="1.4"/><circle cx="44" cy="112" r="1.4"/></g><path class="ln" d="M64 104c18-9 38-9 56 0 18-9 38-9 56 0V46c-18-9-38-9-56 0-18-9-38-9-56 0ZM120 46v58"/><path class="ln th" d="M78 60c10-4 20-4 30 0M78 72c10-4 20-4 30 0M78 84c10-4 20-4 30 0"/><path class="ln th" d="M134 52v42h32"/><path class="gd" d="M136 88l9-10 8 5 12-17"/><circle class="gdf" cx="165" cy="66" r="3.4"/><circle class="ck" cx="178" cy="36" r="13"/><path class="ckm" d="m172 36 4.5 4.5L185 32"/></svg></div><div class="rb"><h3>Estudiante</h3><p>Preparciales, banco de problemas y tus resultados. Sin clave: solo tu código.</p><button type="button" class="btn rbtn" data-pick="est">Entrar como estudiante</button>
-    <form id="fEst" class="rf" hidden><label>Código de estudiante<input id="eCod" inputmode="numeric" pattern="[0-9]{6,12}" required autocomplete="off"></label><label>¿Cómo quieres que te saludemos? <span class="op">(opcional)</span><input id="eName" autocomplete="given-name"></label><span class="err" id="eErr"></span><button class="btn wide" type="submit">Entrar</button><button type="button" class="rback" data-pick="">Elegir otro rol</button></form></div></article>
-   <article class="rol" data-rol="prof"><div class="ri ri2"><svg viewBox="0 0 240 140" aria-hidden="true"><g class="dots"><circle cx="30" cy="30" r="1.4"/><circle cx="214" cy="30" r="1.4"/><circle cx="200" cy="120" r="1.4"/><circle cx="36" cy="114" r="1.4"/></g><rect class="ln" x="56" y="26" width="128" height="82" rx="9"/><path class="ln th" d="M56 42h128"/><circle class="dt" cx="66" cy="34" r="2"/><circle class="dt" cx="73" cy="34" r="2"/><path class="bar" d="M74 96V78M90 96V66M106 96V72M122 96V58"/><path class="gd" d="M138 88l12-14 10 6 14-20"/><circle class="gdf" cx="174" cy="60" r="3.4"/><circle class="av" cx="176" cy="112" r="13"/><circle class="av2" cx="196" cy="108" r="11"/><path class="ln th" d="M170 110a6 6 0 0 1 12 0M191 106a5 5 0 0 1 10 0"/><circle class="ln th" cx="176" cy="104" r="3.4"/><circle class="ln th" cx="196" cy="101" r="3"/></svg></div><div class="rb"><h3>Equipo docente</h3><p>Profesores, asistentes y doble monitor: acompañamiento del semestre, banco de problemas y agentes.</p><button type="button" class="btn rbtn" data-pick="prof">Entrar como equipo docente</button><div class="rslot"></div></div></article>
-   <article class="rol" data-rol="admin"><div class="ri ri3"><svg viewBox="0 0 240 140" aria-hidden="true"><g class="dots"><circle cx="34" cy="28" r="1.4"/><circle cx="210" cy="34" r="1.4"/><circle cx="196" cy="118" r="1.4"/><circle cx="40" cy="110" r="1.4"/></g><path class="ln" d="M120 22l40 14v30c0 26-17 42-40 52-23-10-40-26-40-52V36Z"/><path class="gd" d="m104 70 11 11 22-24"/><circle class="ln" cx="176" cy="96" r="12"/><path class="ln" d="m185 104 22 22M197 116l6-6M202 121l5-5"/><circle class="gdf" cx="176" cy="96" r="3.4"/><path class="ln th" d="M58 54h12M52 70h14M58 86h10"/></svg></div><div class="rb"><h3>Administrador</h3><p>Todo lo del equipo docente, más las claves de acceso del sitio.</p><button type="button" class="btn rbtn" data-pick="admin">Entrar como administrador</button><div class="rslot"></div></div></article>
+ <section class="band white wkb" id="semana"><div class="in">
+  <div class="wkh"><div><span class="ch3" id="wkKick">Esta semana</span><h2 class="h2 l" id="wkT">Esta semana</h2></div><p class="wkm" id="wkMeta"></p></div>
+  <div class="wkbar" id="wkBar" aria-hidden="true"></div>
+  <div class="wkg">
+   <div class="wkc"><span class="wl">Tema</span><b id="wkTema"></b><span id="wkTemaS"></span></div>
+   <div class="wkc"><span class="wl">Para entregar</span><ul id="wkEnt"></ul></div>
+   <div class="wkc wkn"><span class="wl">Próximo parcial</span><b class="big" id="wkDias"></b><span id="wkPar"></span></div>
   </div>
-  <form id="fProf" class="rf" hidden><label>Usuario<input id="pUser" required autocomplete="username" inputmode="numeric" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Clave<span class="pw"><input id="pKey" type="password" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pwt" id="pShow" aria-pressed="false">Mostrar</button></span></label><span class="err" id="pErr"></span><button class="btn wide" type="submit">Entrar</button><button type="button" class="rback" data-pick="">Elegir otro rol</button><p class="note" id="noKey" hidden>El equipo aún no ha creado su clave. <a href="#configurar">Crear la primera clave</a></p></form>
+ </div></section>
+ <section class="band gray mapb" data-only="est" id="mapa"><div class="in">
+  <h2 class="h2">Tu mapa de progreso</h2><p class="sub">Cada tema del curso es un nodo. Se enciende a medida que resuelves los problemas del banco y marcas «Lo resolví». Se guarda solo en este computador.</p>
+  <div class="mapw"><div class="mapf"><div id="mapG"></div><div class="mlg"><span><i></i>Sin empezar</span><span><i class="p"></i>En camino</span><span><i class="f"></i>Dominado</span></div></div><div class="maps" id="mapS"></div></div>
  </div></section>
  <section class="band teal" data-in><div class="in prw">
   <div class="prT"><h2>Practica, entrega y recibe retroalimentación</h2><p>Cada problema trae su enunciado y los criterios con que se califica en el curso. Entregas en Bloque Neón y cada noche a las 8:00 p. m. tu intento se corrige criterio por criterio.</p><a class="more" href="#preparciales">Cómo entregar un intento</a></div>
@@ -50,9 +62,16 @@
   <a class="pcd" href="#tablero" data-only="team"><span class="im"><img src="assets/fotos/tile-tablero.webp" alt="" loading="lazy"></span><b>Tablero del semestre</b><span>Cómo va el curso, semana a semana y sección por sección.</span></a>
  </div></section>
  <section class="band white cnt" data-in><div class="in"><div class="stats" id="statsHome"></div></div></section>
- <section class="band gray" data-in><div class="in"><h2 class="h2">Novedades del curso</h2><div class="newsg" id="newsHome"></div></div></section>
- <section class="band navy prj" data-in><div class="in"><h2 class="h2">Proyectos</h2><p class="sub">Dos proyectos en el semestre, en pareja, cada uno con un cuestionario personalizado sobre el propio proyecto.</p><div class="ev" id="projHome"></div></div></section>
- <section class="band gray" data-in><div class="in"><h2 class="h2">Enlaces de interés</h2><div class="lks">
+ <section class="band navy errw" id="errS"><div class="in errg">
+  <div class="eA"><span class="ch3" id="eK">El error de la semana</span><h2 id="eT"></h2><p class="eAct" id="eAct"></p><div class="eD" id="eD"></div><div class="ePct"><b id="ePct"></b><span>de las entregas revisadas lo tuvo. Sin nombres: solo el error y cómo evitarlo.</span></div></div>
+  <div class="eB"><h3>Pruébate en dos minutos</h3><div class="eEj" id="eEj"></div><details><summary>Ver una pista</summary><div id="ePi"></div></details><details><summary>Ver la solución</summary><div id="eSo"></div></details></div>
+ </div></section>
+ <section class="band white bzw" data-only="est"><div class="in bzg">
+  <div><span class="ch3">Buzón anónimo</span><h2 class="h2 l">¿Qué no te quedó claro esta semana?</h2><p class="lead2">Tres preguntas cortas, sin nombre ni código. El equipo las lee cada lunes y prepara un ejemplo o una explicación para la clase siguiente.</p><a class="btn" id="bzGo" href="#inicio" target="_blank" rel="noopener">Responder en 2 minutos</a><p class="note" id="bzNote"></p></div>
+  <ol class="bzq"><li><div><b>¿Qué tema de esta semana no te quedó claro?</b></div></li><li><div><b>¿En qué paso te trabaste?</b><span>Formular, implementar o interpretar.</span></div></li><li><div><b>¿Qué ejemplo o explicación te ayudaría?</b></div></li></ol>
+ </div></section>
+ <section class="band gray" data-in><div class="in"><div class="nvh"><h2 class="h2 l">Novedades del curso</h2><p id="nvMeta"></p></div><ul class="nvl" id="newsHome"></ul></div></section>
+ <section class="band white" data-in><div class="in"><h2 class="h2">Enlaces de interés</h2><div class="lks">
   <a class="lkc" href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener"><span class="im"><img src="assets/fotos/prob-b02.webp" alt="" loading="lazy"></span><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></i><span class="bd"><b>Bloque Neón</b><span>Material, entregas y notas oficiales del curso.</span><em>bloqueneon.uniandes.edu.co</em></span></a>
   <a class="lkc" href="assets/programa-IIND2501-2026-20.pdf" download><span class="im"><img src="assets/fotos/hero-resultados.webp" alt="" loading="lazy"></span><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></i><span class="bd"><b>Programa del curso</b><span>El programa 2026-20 en PDF: temas, evaluación y fechas.</span><em>Descargar PDF · 570 KB</em></span></a>
   <a class="lkc" href="https://coin-or.github.io/pulp/" target="_blank" rel="noopener"><span class="im"><img src="assets/fotos/hero-banco.webp" alt="" loading="lazy"></span><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></i><span class="bd"><b>Documentación de PuLP</b><span>La librería de Python con la que formulamos y resolvemos modelos.</span><em>coin-or.github.io/pulp</em></span></a>
@@ -62,9 +81,29 @@
  </div></div></section>
 </section>
 
+<!-- INGRESAR -->
+<section class="view" id="v-ingresar" hidden>
+ <div class="gatew">
+  <div class="gateA"><img class="bg" src="assets/fotos/slot-1.webp" alt=""><div class="veil"></div><div class="gtx"><span class="gk" id="gateKick">Ingreso</span><h1>Ingresa al curso</h1><p>Preparciales, banco de problemas, resultados y el acompañamiento del equipo docente, en un solo lugar.</p></div></div>
+  <div class="gateB"><div class="gcard">
+   <form id="fIn" novalidate>
+    <h2 class="gh">Tus credenciales</h2>
+    <label for="gRol">Rol</label><span class="sel"><select id="gRol"><option value="est">Estudiante</option><option value="prof">Equipo docente</option><option value="admin">Administrador</option></select></span>
+    <label for="gId" id="gIdL">Código de estudiante</label><input id="gId" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div id="gNameW"><label for="gName">¿Cómo quieres que te saludemos? <span class="op">(opcional)</span></label><input id="gName" autocomplete="given-name"></div>
+    <div id="gKeyW" hidden><label for="gKey">Clave</label><span class="pw"><input id="gKey" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pwt" id="pShow" aria-pressed="false">Mostrar</button></span></div>
+    <p class="gnote" id="gNote">No necesitas clave: con tu código el equipo acompaña tu preparación.</p>
+    <span class="err" id="gErr" role="alert"></span>
+    <button class="btn wide" type="submit">Entrar</button>
+    <p class="note" id="noKey" hidden>El equipo aún no ha creado su clave. <a href="#configurar">Crear la primera clave</a></p>
+   </form>
+  </div></div>
+ </div>
+</section>
+
 <!-- INTEGRANTES -->
 <section class="view" id="v-integrantes" data-auth hidden>
- <div class="hero sm"><img class="bg" src="assets/fotos/hero-integrantes.webp" alt=""><div class="veil"></div><div class="tx"><h1>Integrantes</h1><p>Profesores, asistentes graduados y doble monitor que acompañan el curso.</p></div></div>
+ <div class="hero sm"><img class="bg" src="assets/fotos/hero-integrantes.webp" alt=""><div class="veil"></div><div class="tx"><h1>Integrantes</h1><p>Profesores, asistentes graduados y monitores que acompañan el curso.</p></div></div>
  <div class="semb" id="semW" hidden><div class="seg" id="semSeg" role="group" aria-label="Semestre"></div></div>
  <div id="teamWrap"></div>
 </section>
@@ -81,46 +120,47 @@
   <div class="facts" id="facts"></div>
   <div class="dlw"><a class="btn dl" id="dlProg" href="assets/programa-IIND2501-2026-20.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar el programa del curso</a><span class="note" id="dlNote"></span></div>
  </div></section>
- <section class="band navy"><div class="in"><h2 class="h2">El semestre en una línea</h2><p class="sub">Toca cada punto para ver qué pasa esa semana.</p><div class="tlx" id="tlx"></div><div class="tlD" id="tlD" aria-live="polite"></div></div></section>
- <section class="band gray"><div class="in"><h2 class="h2">Exámenes, entrenamientos y sustentaciones</h2><div class="rtabs" id="rtabs" role="tablist" aria-label="Reglas"></div><div class="rpanel" id="rpanel" role="tabpanel"></div></div></section>
- <section class="band teal"><div class="in"><h2 class="h2">Inteligencia artificial: ¿se vale o no se vale?</h2><p class="sub">La IA está permitida con reglas claras. Pon a prueba lo que sabes con cinco situaciones.</p><div class="iag" id="iag"></div></div></section>
- <section class="band white"><div class="in"><h2 class="h2">Atención y comunicación</h2><div class="att" id="att"></div><p class="note c" style="margin-top:28px">Basado en el programa vigente del curso; se actualiza cada semestre.</p></div></section>
+ <section class="band gray"><div class="in"><h2 class="h2">Exámenes, entrenamientos y sustentaciones</h2><p class="sub">Lo esencial de cada uno, y una forma rápida de verlo en la práctica.</p><div class="r3" id="r3"></div></div></section>
+ <section class="band teal iab2"><div class="in"><h2 class="h2">Inteligencia artificial: ¿se vale o no se vale?</h2><p class="sub">La IA está permitida si declaras la herramienta y el prompt, y si puedes sustentar lo que entregas. Elige una actividad y mira ejemplos.</p><div class="segw"><div class="seg" id="iaSeg" role="group" aria-label="Actividad"></div></div><div class="iaw" id="iaw"></div></div></section>
+ <section class="band white"><div class="in"><h2 class="h2">Atención y comunicación</h2><p class="sub">Cómo pedir ayuda, a dónde escribir y los plazos que no se te pueden pasar.</p><div class="atw" id="atw"></div><h3 class="atH">Plazos que debes conocer</h3><div class="atP" id="atP"></div><p class="note c" style="margin-top:28px">Basado en el programa vigente del curso; se actualiza cada semestre.</p></div></section>
 </section>
 
 <!-- EL OBJETIVO -->
 <section class="view" id="v-objetivo" data-auth hidden>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E2A47"/><stop offset="1" stop-color="#16395E"/></linearGradient></defs></svg>
  <div class="hero sm"><img class="bg" src="assets/fotos/news-preparciales.webp" alt=""><div class="veil"></div><div class="tx"><span class="kick">El objetivo</span><h1>Para qué hacemos esto</h1><p>Qué buscamos con la inteligencia artificial en el curso.</p></div></div>
  <section class="band white"><div class="in"><div class="obw">
   <div class="obs"><span class="obk"><b>01</b>Para los estudiantes</span><p class="obq">Fortalecer tu proceso académico con un uso <em>responsable</em> de la inteligencia artificial.</p><p class="obl">La IA del curso trabaja con el material del curso: los parciales anteriores, el banco de problemas y las rúbricas con que te califican. La idea es que practiques más, entiendas tus errores y llegues mejor preparado.</p></div>
-  <div class="obg"><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5Z"/><path d="M12 6v13.5"/></svg></i><h3>Practicar con material del curso</h3><p>Parciales de semestres anteriores y un banco de problemas por tema, calificados con los mismos criterios del curso.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></i><h3>Saber en qué fallas</h3><p>Retroalimentación criterio por criterio: qué hiciste bien, dónde perdiste puntos y qué repasar antes del examen.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5M2 12h3M19 12h3"/></svg></i><h3>Usar la IA con reglas claras</h3><p>La IA está para aprender, no para entregar por ti. Lo que entregas lo sustentas tú, con preguntas sobre tu propio trabajo.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><h3>Tus datos, tuyos</h3><p>Tus resultados solo se abren con tu código y la clave de tu hoja. El sitio muestra promedios, nunca notas de otros.</p></div></div>
+  <div class="obg2"><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><g transform="rotate(-7 118 70)"><rect x="80" y="26" width="74" height="84" rx="4" fill="#ffffff17" stroke="#ffffff40"/></g><g transform="rotate(5 126 64)"><rect x="88" y="20" width="74" height="84" rx="4" fill="#ffffff21" stroke="#ffffff52"/></g><rect x="83" y="16" width="74" height="88" rx="4" fill="#fff"/><path d="M95 33h38M95 45h50M95 57h44M95 69h50M95 81h28" stroke="#C9D6E0" stroke-width="3.2" stroke-linecap="round"/><circle cx="158" cy="90" r="16" fill="#F2A900"/><path d="m151 90 5 5 10-11" fill="none" stroke="#0E2A47" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ocb"><span class="ocn">01</span><h3>Practicar con material del curso</h3><p>Parciales de semestres anteriores y un banco de problemas por tema, calificados con los mismos criterios del curso.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><g stroke-linecap="round"><path d="M44 30h40M44 52h32M44 74h44M44 96h36" stroke="#ffffff70" stroke-width="4"/><path d="M104 30h92M104 52h92M104 74h92M104 96h92" stroke="#ffffff26" stroke-width="8"/><path d="M104 30h84M104 52h64M104 96h78" stroke="#00A79D" stroke-width="8"/><path d="M104 74h30" stroke="#F2A900" stroke-width="8"/></g><circle cx="150" cy="74" r="10" fill="none" stroke="#F2A900" stroke-width="2" stroke-dasharray="3 3"/></svg></div><div class="ocb"><span class="ocn">02</span><h3>Saber en qué fallas</h3><p>Retroalimentación criterio por criterio: qué hiciste bien, dónde perdiste puntos y qué repasar antes del examen.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><rect x="34" y="22" width="104" height="44" rx="10" fill="#fff"/><path d="M50 88 58 66h18Z" fill="#fff" transform="translate(-6 0)"/><path d="M48 38h64M48 50h44" stroke="#C9D6E0" stroke-width="3.2" stroke-linecap="round"/><rect x="104" y="56" width="104" height="44" rx="10" fill="#00A79D"/><path d="M190 100 184 112 176 100Z" fill="#00A79D"/><path d="M118 72h70M118 84h48" stroke="#ffffffb3" stroke-width="3.2" stroke-linecap="round"/><circle cx="208" cy="30" r="13" fill="#F2A900"/><path d="m202 30 4.5 4.5 8-9" fill="none" stroke="#0E2A47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ocb"><span class="ocn">03</span><h3>Usar la IA con reglas claras</h3><p>La IA está para aprender, no para entregar por ti. Lo que entregas lo sustentas tú, con preguntas sobre tu propio trabajo.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><rect x="40" y="58" width="56" height="44" rx="7" fill="#fff"/><path d="M52 58V46a16 16 0 0 1 32 0v12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="68" cy="76" r="5" fill="#0E2A47"/><path d="M68 80v9" stroke="#0E2A47" stroke-width="4" stroke-linecap="round"/><rect x="112" y="46" width="94" height="32" rx="6" fill="#ffffff1f" stroke="#ffffff59"/><g fill="#F2A900"><circle cx="128" cy="62" r="4"/><circle cx="143" cy="62" r="4"/><circle cx="158" cy="62" r="4"/><circle cx="173" cy="62" r="4"/><circle cx="188" cy="62" r="4"/></g><path d="M112 92h60" stroke="#ffffff52" stroke-width="3" stroke-linecap="round"/></svg></div><div class="ocb"><span class="ocn">04</span><h3>Tus datos, tuyos</h3><p>Tus resultados solo se abren con tu código y la clave de tu hoja. El sitio muestra promedios, nunca notas de otros.</p></div></article></div>
  </div></div></section>
  <section class="band gray" data-only="team"><div class="in"><div class="obw">
   <div class="obs"><span class="obk"><b>02</b>Para el equipo docente</span><p class="obq">Facilitar la calificación y <em>mejorar</em> el acompañamiento de cada estudiante.</p><p class="obl">Los agentes hacen el trabajo repetitivo con las rúbricas del curso y lo dejan oculto en Bloque Neón; el equipo revisa, decide y publica. El tiempo que se ahorra se va al acompañamiento.</p></div>
-  <div class="obg"><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><h3>Calificar con menos carga</h3><p>Los agentes proponen la nota y los comentarios por criterio, y los dejan ocultos en Bloque Neón hasta que alguien del equipo los revisa.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="10" cy="17" r="1.6"/></svg></i><h3>Los mismos criterios en todas las secciones</h3><p>Una sola rúbrica por actividad, para que una nota signifique lo mismo en cualquier sección.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></i><h3>Ver a tiempo quién necesita apoyo</h3><p>El tablero por semana y por sección, y el seguimiento de intentos, muestran dónde se está quedando el curso.</p></div><div class="obc"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4Z"/><path d="M10 8.5a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1"/><path d="M12 13.2v.3"/></svg></i><h3>Sustentar sin multiplicar el trabajo</h3><p>Un cuestionario personalizado por estudiante, sobre su propio proyecto, en lugar de sustentaciones una por una.</p></div></div>
+  <div class="obg2"><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><circle cx="64" cy="60" r="30" fill="none" stroke="#fff" stroke-width="4"/><path d="M64 42v18l12 8" fill="none" stroke="#F2A900" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#00A79D"><rect x="118" y="30" width="16" height="70" rx="2"/><rect x="142" y="48" width="16" height="52" rx="2"/><rect x="166" y="64" width="16" height="36" rx="2"/><rect x="190" y="78" width="16" height="22" rx="2"/></g><path d="M118 104h92" stroke="#ffffff59" stroke-width="2"/></svg></div><div class="ocb"><span class="ocn">01</span><h3>Calificar con menos carga</h3><p>Los agentes proponen la nota y los comentarios por criterio, y los dejan ocultos en Bloque Neón hasta que alguien del equipo los revisa.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><g fill="none" stroke-linecap="round"><path d="M30 34h180" stroke="#F2A900" stroke-width="2" stroke-dasharray="5 5"/></g><g><rect x="34" y="44" width="50" height="58" rx="6" fill="#ffffff1a" stroke="#ffffff47"/><rect x="95" y="44" width="50" height="58" rx="6" fill="#ffffff1a" stroke="#ffffff47"/><rect x="156" y="44" width="50" height="58" rx="6" fill="#ffffff1a" stroke="#ffffff47"/></g><g stroke="#00A79D" stroke-width="6" stroke-linecap="round"><path d="M44 60h30M44 74h22M44 88h26M105 60h30M105 74h22M105 88h26M166 60h30M166 74h22M166 88h26"/></g></svg></div><div class="ocb"><span class="ocn">02</span><h3>Los mismos criterios en todas las secciones</h3><p>Una sola rúbrica por actividad, para que una nota signifique lo mismo en cualquier sección.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><path d="M30 92h184" stroke="#ffffff47" stroke-width="2"/><path d="M30 64h184" stroke="#ffffff52" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M36 50 66 44 96 54 126 46 156 82 186 58 210 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><g fill="#fff"><circle cx="36" cy="50" r="4"/><circle cx="66" cy="44" r="4"/><circle cx="96" cy="54" r="4"/><circle cx="126" cy="46" r="4"/><circle cx="186" cy="58" r="4"/><circle cx="210" cy="48" r="4"/></g><circle cx="156" cy="82" r="7" fill="#F2A900"/><circle cx="156" cy="82" r="15" fill="none" stroke="#F2A900" stroke-width="2"/></svg></div><div class="ocb"><span class="ocn">03</span><h3>Ver a tiempo quién necesita apoyo</h3><p>El tablero por semana y por sección, y el seguimiento por estudiante, muestran dónde se está quedando el curso.</p></div></article><article class="oc"><div class="oi"><svg viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="url(#og)"/><rect x="34" y="34" width="46" height="58" rx="6" fill="#fff"/><path d="M44 50h26M44 62h20M44 74h24" stroke="#C9D6E0" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#ffffff70" stroke-width="2"><path d="M86 63C110 63 112 26 136 26M86 63C110 63 112 50 136 50M86 63C110 63 112 76 136 76M86 63C110 63 112 100 136 100"/></g><g fill="#ffffff26" stroke="#ffffff5c"><rect x="140" y="16" width="62" height="20" rx="4"/><rect x="140" y="40" width="62" height="20" rx="4"/><rect x="140" y="64" width="62" height="20" rx="4"/><rect x="140" y="88" width="62" height="20" rx="4"/></g><g fill="#F2A900"><circle cx="192" cy="26" r="4"/><circle cx="180" cy="50" r="4"/><circle cx="168" cy="74" r="4"/><circle cx="186" cy="98" r="4"/></g></svg></div><div class="ocb"><span class="ocn">04</span><h3>Sustentar sin multiplicar el trabajo</h3><p>Un cuestionario personalizado por estudiante, sobre su propio proyecto, en lugar de sustentaciones una por una.</p></div></article></div>
  </div></div></section>
- <section class="band white" data-only="team"><div class="in"><h2 class="h2 l">En qué vamos</h2><p class="lead2 obsub">Lo que ya está probado y lo que falta, al 10 de diciembre de 2026.</p><div class="obst">
-  <div><span class="ags ok">Probado</span><b>Calificación con notas ocultas</b><p>Lab de implementación 1 calificado en dos secciones de prueba, y subida de notas ocultas con comentarios probada en Bloque Neón.</p></div>
-  <div><span class="ags ok">Probado</span><b>Cuestionarios personalizados</b><p>31 cuestionarios del Lab de implementación 1, uno por estudiante, creados y ocultos hasta que el equipo los active.</p></div>
-  <div><span class="ags prep">En preparación</span><b>Corrección diaria de preparciales</b><p>La corrección, los resultados cifrados y la devolución del PDF comentado en Bloque Neón ya se probaron; falta programarla cada noche con la cuenta del curso.</p></div>
-  <div><span class="ags prep">En preparación</span><b>Sitio al día con Bloque Neón</b><p>Las instrucciones y los scripts de Holgura están listos; falta correrla contra Bloque Neón. Hoy las cifras se actualizan a mano, solo en promedios.</p></div>
-  <div><span class="ags prep">En preparación</span><b>Resumen de cada lunes</b><p>Ana Lisis ya calcula las cifras de la semana con datos de ejemplo: complementarias, preparciales, tokens y la nota de cada agente. Falta conectar el correo del curso.</p></div>
- </div></div></section>
+ <section class="band white rmb" data-only="team"><div class="in">
+  <div class="rmh"><div><span class="ch3">Para el equipo docente</span><h2 class="h2 l">En qué vamos</h2><p class="lead2" id="rmF"></p></div><div class="rms" id="rmS"></div></div>
+  <ol class="rm" id="rm"></ol>
+ </div></section>
 </section>
 
 <!-- CALENDARIO -->
 <section class="view" id="v-calendario" data-auth hidden>
  <div class="hero sm"><img class="bg" src="assets/fotos/slot-1.webp" alt=""><div class="veil"></div><div class="tx"><span class="kick" id="calKick">Calendario</span><h1>Calendario del semestre</h1><p>Semanas, entregas y exámenes, con la complementaria de cada semana.</p></div></div>
  <section class="band white"><div class="in"><div class="calh"><div><h2 class="h2 l">Fechas clave</h2><p class="lead2" id="calNote"></p></div><button type="button" class="btn line" id="calIcs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>Agregar a mi calendario</button></div><div class="fks" id="calKey"></div></div></section>
+ <section class="band navy"><div class="in"><h2 class="h2">El semestre en una línea</h2><p class="sub">Toca cada punto para ver qué pasa esa semana.</p><div class="tlx" id="tlx"></div><div class="tlD" id="tlD" aria-live="polite"></div></div></section>
  <section class="band gray"><div class="in"><h2 class="h2 l">Semana a semana</h2><p class="lead2">Cada fila es una semana. Las marcas de color son entregas, exámenes y el receso.</p><div class="agw" id="calWeeks"></div></div></section>
 </section>
 
 <!-- CONFIGURAR CLAVE -->
 <section class="view" id="v-configurar" hidden>
- <div class="hero sm"><img class="bg" src="assets/fotos/hero-resultados.webp" alt=""><div class="veil"></div><div class="tx"><h1>Claves del equipo</h1><p>La clave nunca sale de este computador: con ella se protege la llave del equipo.</p></div></div>
- <section class="band gray"><div class="in" style="max-width:720px"><div class="pan">
-  <p id="cMode" class="lead"></p><form id="fCfg" class="gate" style="display:flex;flex-direction:column;gap:12px;grid-template-columns:none"><label>Usuario<input id="cU" required autocomplete="username"></label><label>Nueva clave (mínimo 8 caracteres)<input id="c1" type="password" minlength="8" required autocomplete="new-password"></label><label>Repite la clave<input id="c2" type="password" minlength="8" required autocomplete="new-password"></label><span class="err" id="cErr"></span><button class="btn">Generar la llave del equipo</button></form>
-  <div id="cOut" hidden><p>Listo. Copia este bloque y envíaselo al Claude del curso (o guárdalo como <b>data/llave.json</b> en el repositorio). No contiene la clave: solo una llave protegida por ella.</p><div class="code" id="cJson"></div><p><button class="btn" id="cCopy">Copiar</button></p></div>
- </div></div></section>
+ <div class="hero sm"><img class="bg" src="assets/fotos/hero-resultados.webp" alt=""><div class="veil"></div><div class="tx"><span class="kick">Administración</span><h1>Claves del equipo</h1><p>Agrega a alguien del equipo o cambia la clave de acceso de un integrante.</p></div></div>
+ <section class="band gray"><div class="in kw">
+  <div class="pan kl"><h3>Integrantes con acceso</h3><p class="lead" id="kMeta"></p><ul class="kus" id="kUsers"></ul><button type="button" class="btn line sm" id="kAdd">Agregar integrante</button></div>
+  <div class="pan kf"><h3 id="kFT">Agregar integrante</h3><p id="cMode" class="lead"></p>
+   <form id="fCfg"><label>Usuario<input id="cU" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Nueva clave (mínimo 8 caracteres)<input id="c1" type="password" minlength="8" required autocomplete="new-password"></label><label>Repite la clave<input id="c2" type="password" minlength="8" required autocomplete="new-password"></label><span class="err" id="cErr"></span><button class="btn" type="submit" id="cGo">Guardar</button></form>
+   <div class="kout" id="cOut" hidden><p class="kok"><b id="kMsg">Listo.</b> Para que el cambio entre en vigor, este bloque debe reemplazar a <b>data/llave.json</b> en el sitio: descárgalo o cópialo y envíaselo a Claude para que lo publique. No contiene ninguna clave, solo la llave protegida.</p><div class="code" id="cJson"></div><p class="kbt"><button type="button" class="btn" id="cCopy">Copiar</button><button type="button" class="btn line" id="cDl">Descargar llave.json</button><button type="button" class="ob" id="cMore">Hacer otro cambio</button></p></div>
+  </div>
+ </div></section>
 </section>
 
 <!-- TABLERO -->
@@ -150,14 +190,20 @@
   <li><i></i><b>Resuelve</b><span>Abre un problema y resuélvelo como en el parcial. El cronómetro te ayuda a medir el tiempo.</span></li>
   <li><i></i><b>Marca tu hoja</b><span>En la primera hoja escribe el nombre del problema, tu código y una clave de 6 letras o números que tú inventes.</span></li>
   <li><i></i><b>Sube tu intento</b><span>Sube la foto, el PDF o el Word <span id="buzon"></span>.</span></li>
-  <li><i></i><b>Revisa tu nota</b><span>Después de las 8:00 p. m. mira tu nota, los comentarios y la solución en <a href="#resultados">Resultados</a>, y tu PDF comentado en el buzón.</span></li>
+  <li><i></i><b>Revisa tu nota</b><span>Después de las 8:00 p. m. mira tu nota, los comentarios y la solución <a href="#preparciales" data-go="misres">aquí abajo</a>, y tu PDF comentado en el buzón.</span></li>
  </ol></div></section>
  <section class="band white"><div class="in"><div class="segw"><div class="seg" id="prepTabs" role="group" aria-label="Preparcial"></div></div><div id="prepBody"></div></div></section>
+ <section class="band gray" id="misres"><div class="in">
+  <h2 class="h2">Tus resultados</h2><p class="sub">Escribe tu código y la clave que pusiste en tu hoja para ver la nota, los comentarios por criterio y la solución de cada intento.</p>
+  <div class="pan" style="margin-bottom:24px"><form id="resF" class="tools" style="margin:0"><label style="flex:1 1 180px">Código<input id="rCod" inputmode="numeric" autocomplete="off" required></label><label style="flex:1 1 180px">Clave de tu hoja<input id="rKey" type="password" autocomplete="off" required></label><button class="btn">Ver mis resultados</button></form><p class="note" id="resMeta" style="margin:10px 0 0"></p></div>
+  <div id="resBody" role="status"></div>
+  <div class="pan" style="margin-top:24px"><h3>Tu actividad en este computador</h3><p class="lead">Problemas que abriste y cuánto tiempo les dedicaste.</p><div id="myLog"></div></div>
+ </div></section>
 </section>
 
 <!-- RESULTADOS -->
-<section class="view" id="v-resultados" data-auth hidden>
- <div class="hero sm"><img class="bg" src="assets/fotos/hero-resultados.webp" alt=""><div class="veil"></div><div class="tx"><h1>Resultados</h1><p>Calcula tu nota final, mira qué necesitas para quedar en 3; 3,5; 4 o 4,5 y revisa la retroalimentación de tus preparciales.</p></div></div>
+<section class="view" id="v-resultados" data-auth data-est hidden>
+ <div class="hero sm"><img class="bg" src="assets/fotos/hero-resultados.webp" alt=""><div class="veil"></div><div class="tx"><h1>Resultados</h1><p>Calcula tu nota final con las notas del curso y mira qué necesitas para quedar en 3; 3,5; 4 o 4,5.</p></div></div>
  <section class="band white"><div class="in">
   <h2 class="h2">Calcula tu nota final</h2><p class="sub">Escribe las notas que ya tienes en Bloque Neón. Deja en blanco lo que aún no te han calificado y te decimos cuánto necesitas en lo que falta.</p>
   <div class="calc">
@@ -165,12 +211,6 @@
    <div class="cout" id="calcOut" aria-live="polite"></div>
   </div>
   <p class="note c" style="margin-top:22px">Tus notas se quedan solo en este navegador: no se envían a ningún lado. Pesos y fechas del <span id="calcSem"></span>.</p>
- </div></section>
- <section class="band gray"><div class="in">
-  <h2 class="h2">Tus preparciales</h2>
-  <div class="pan" style="margin-bottom:24px"><form id="resF" class="tools" style="margin:0"><label style="flex:1 1 180px">Código<input id="rCod" inputmode="numeric" autocomplete="off" required></label><label style="flex:1 1 180px">Clave de tu hoja<input id="rKey" type="password" autocomplete="off" required></label><button class="btn">Ver mis resultados</button></form><p class="note" id="resMeta" style="margin:10px 0 0"></p></div>
-  <div id="resBody" role="status"></div>
-  <div class="pan" style="margin-top:24px"><h3>Tu actividad en este computador</h3><p class="lead">Problemas que abriste y cuánto tiempo les dedicaste.</p><div id="myLog"></div></div>
  </div></section>
 </section>
 
@@ -185,30 +225,24 @@
 
 <!-- SEGUIMIENTO (solo equipo) -->
 <section class="view" id="v-seguimiento" data-prof hidden>
- <div class="hero sm"><img class="bg" src="assets/fotos/hero-tablero.webp" alt=""><div class="veil"></div><div class="tx"><h1>Seguimiento de estudiantes</h1><p>Intentos de preparciales por estudiante, tomados cada noche del buzón de Bloque Neón.</p></div></div>
- <section class="band gray"><div class="in"><div id="segBody"></div><p style="margin-top:20px" id="cfgLink" data-only="admin" hidden><a class="ob" href="#configurar">Agregar integrante o cambiar clave</a></p></div></section>
+ <div class="hero sm"><img class="bg" src="assets/fotos/hero-tablero.webp" alt=""><div class="veil"></div><div class="tx"><span class="kick">Acompañamiento</span><h1>Seguimiento de estudiantes</h1><p>Busca un estudiante y mira todo lo que ya se le calificó, actividad por actividad.</p></div></div>
+ <section class="band gray"><div class="in sgw">
+  <div class="sgA"><span class="ch3">Seguimiento por estudiante</span><h2>Busca un estudiante y mira cada nota</h2><p>Complementarias, laboratorios, entrenamientos, preparciales y cuestionarios: la nota de cada actividad y los comentarios por criterio. Por privacidad, las notas individuales no se guardan en este sitio, que es público; viven en la vista privada del equipo.</p>
+   <form class="sgf" id="sgF"><label for="sgQ">Código o login del estudiante</label><div class="sgi"><input id="sgQ" type="search" autocomplete="off" spellcheck="false" placeholder="Por ejemplo, 202600000"><button class="btn gold" type="submit">Buscar</button></div></form>
+   <p class="note" id="sgN">Se abre la vista privada del equipo, donde está el detalle por estudiante.</p></div>
+  <div class="sgB" aria-hidden="true"><span class="sgx">Así se ve · datos de ejemplo</span><div class="sgp"><span class="sgav">EJ</span><div><b>Estudiante de ejemplo</b><small>Código 202600000 · Sección 6</small></div><span class="sgm"><b>4,0</b><small>promedio</small></span></div>
+   <ul class="sgl"><li><span>Complementaria 5 · Patitas</span><i style="--w:84%"></i><b>4,2</b></li><li><span>Lab de implementación 1</span><i style="--w:76%"></i><b>3,8</b></li><li><span>Preparcial 1 · intento 2</span><i style="--w:70%"></i><b>3,5</b></li><li><span>Entrenamiento 1</span><i style="--w:90%"></i><b>4,5</b></li><li class="pend"><span>Cuestionario del Lab 1</span><i style="--w:0%"></i><b>Pendiente</b></li></ul></div>
+ </div></section>
+ <section class="band white" id="segAgg" hidden><div class="in"><div id="segBody"></div></div></section>
 </section>
 <!-- AGENTES -->
 <section class="view" id="v-agentes" data-team hidden>
  <div class="aghero"><div class="in"><div class="agtx"><span class="kick">Agentes del curso</span><h1>Cinco agentes, un mismo equipo</h1><p>Trabajan con el equipo docente dentro de Bloque Neón: corrigen, preguntan, mantienen todo al día y cada lunes rinden cuentas. Las notas y los cuestionarios no se publican sin que una persona del equipo los revise; la única excepción es la devolución de los preparciales.</p></div><div class="agfaces" id="agFaces" aria-hidden="true"></div></div></div>
  <section class="band white"><div class="in"><div class="agl" id="agList"></div></div></section>
- <section class="band teal"><div class="in"><h2 class="h2">Cómo trabajan juntos</h2><ol class="flow f5">
-  <li><i></i><b>Entregas</b><span>Los estudiantes entregan en Bloque Neón, como siempre.</span></li>
-  <li><i></i><b>Corrección</b><span>Simón, Julián y Dualberto corrigen y preguntan con las rúbricas del curso.</span></li>
-  <li><i></i><b>Revisión</b><span>Notas y cuestionarios quedan ocultos hasta que el asistente o el profesor los revisa y decide publicarlos. Solo la devolución de los preparciales se publica sola.</span></li>
-  <li><i></i><b>Publicación</b><span>El estudiante ve su nota y los comentarios; Holgura actualiza el sitio con los promedios.</span></li>
-  <li><i></i><b>Resumen</b><span>Cada lunes Ana Lisis resume la semana para el equipo, suma los tokens y califica a cada agente.</span></li>
- </ol></div></section>
- <section class="band gray"><div class="in"><h2 class="h2">Reglas que siguen todos</h2><div class="agr" id="agRules"></div></div></section>
+ <section class="band gray"><div class="in"><div class="bith"><div><span class="ch3">Bitácora</span><h2 class="h2 l">Cómo les fue esta semana</h2></div><p class="note" id="bitM"></p></div><div class="bitw"><table class="bit" id="bitT"></table></div><p class="note bitn">Solo totales: ninguna fila tiene datos de estudiantes. La nota de 1 a 5 la pone Dina Mica: 40 % puntualidad, 30 % sin errores y 30 % calidad.</p></div></section>
+ <section class="band navy rqb"><div class="in"><h2 class="h2">Reglas que siguen todos</h2><p class="sub">Seis reglas que ningún agente se salta, corra cuando corra.</p><div class="rqg" id="agRules"></div></div></section>
 </section>
 
-<!-- PANEL DEL EQUIPO -->
-<section class="view" id="v-equipo" data-prof hidden>
- <div class="hero sm"><img class="bg" src="assets/fotos/hero-banco.webp" alt=""><div class="veil"></div><div class="tx"><span class="kick">Equipo docente</span><h1>Hola, equipo</h1><p>Desde aquí llegas al seguimiento de los estudiantes, al tablero completo y a los agentes del curso.</p></div></div>
- <section class="band white"><div class="in"><div class="eqg" id="eqLinks"></div></div></section>
- <section class="band gray"><div class="in"><div class="eq2"><div><h2 class="h2 l">Los agentes</h2><div class="eqa" id="eqAg"></div></div><div><h2 class="h2 l">Pendiente en Bloque Neón</h2><div id="eqPend"></div></div></div>
-  <p class="note" style="margin-top:30px" data-only="admin"><a href="#configurar">Agregar un integrante o cambiar la clave del equipo</a></p></div></section>
-</section>
 </main>
 
 <footer class="ft"><div class="in">
@@ -216,12 +250,12 @@
  <div id="ft2"></div>
  <div id="ft3"></div>
 </div>
-<p class="cred">Fotos del campus: <a href="https://commons.wikimedia.org/wiki/File:Uniandes_colombia_bobo.jpg" target="_blank" rel="noopener">Puertagustavo99</a> y <a href="https://commons.wikimedia.org/wiki/File:Uniandes_Campus.jpg" target="_blank" rel="noopener">JS Rolón</a>, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Demás fotos: <a href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash</a>.</p>
+<p class="cred">Fotos del campus: <a href="https://commons.wikimedia.org/wiki/File:Uniandes_colombia_bobo.jpg" target="_blank" rel="noopener">Puertagustavo99</a> y <a href="https://commons.wikimedia.org/wiki/File:Uniandes_Campus.jpg" target="_blank" rel="noopener">JS Rolón</a>, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Demás fotos: <a href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash</a>.<span class="upd" id="ftUpd"></span></p>
 </footer>
 
 <div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlgIn">
  <div class="dlgH"><span id="dlgT"></span><button id="dlgX">Cerrar</button></div>
- <div class="dlgB"><div id="dlgEn" class="en"></div><div id="dlgCr"></div><p class="note" id="dlgTimer"></p><p id="dlgHow"></p></div>
+ <div class="dlgB"><div id="dlgEn" class="en"></div><div id="dlgCr"></div><p class="note" id="dlgTimer"></p><p id="dlgHow"></p><p class="dlgDone" data-only="est"><button type="button" class="ob" id="dlgDone" aria-pressed="false">Lo resolví</button><span class="note">Enciende este tema en tu mapa de progreso.</span></p></div>
 </div></div>
 <div id="pDlg" class="dlg pdl" hidden role="dialog" aria-modal="true" aria-labelledby="pdN"><div class="dlgIn pd">
  <div class="pdTop"><div class="pdPh" id="pdPh"></div><div class="pdHd"><span class="pdG" id="pdG"></span><h2 id="pdN"></h2><p class="pdT" id="pdT"></p><p class="pdE" id="pdE"></p><p class="pdD" id="pdD"></p></div><button type="button" class="pdX" id="pdX" aria-label="Cerrar">×</button></div>
@@ -229,7 +263,7 @@
  <div class="pdB" id="pdB" role="tabpanel"></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/datos.js?v=20261210j"></script>
-<script src="assets/app.js?v=20261210j"></script>
+<script src="assets/datos.js?v=20261211a"></script>
+<script src="assets/app.js?v=20261211a"></script>
 </body>
 </html>

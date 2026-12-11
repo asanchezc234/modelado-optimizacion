@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dualberto · dibuja la gráfica de UN estudiante con SUS propios resultados, con los colores del curso.
+"""Factibilius · dibuja la gráfica de UN estudiante con SUS propios resultados, con los colores del curso.
 
 Uso: python3 grafica.py datos.json salida.png
 datos.json:

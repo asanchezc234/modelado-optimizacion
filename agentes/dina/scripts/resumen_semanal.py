@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Ana Lisis · arma las cifras del resumen semanal a partir de la carpeta privada del equipo.
+"""Dina Mica · arma las cifras del resumen semanal a partir de la carpeta privada del equipo.
 
 Uso: python3 resumen_semanal.py CARPETA_PRIVADA [--hasta AAAA-MM-DD] [--rubrica ruta/rubrica_complementarias.json] > cifras.md
 Lee (si existen; lo que falte se marca "sin datos"):
-  simon/*.json            notas de Simón Plex por entrega (formato en la skill simon-plex)
+  maximus/*.json            notas de Maximus por entrega (formato en la skill maximus)
   resultados.json         intentos de preparciales calificados por Julián
   esfuerzo.json           intentos por estudiante (uso del sitio)
   consumo/registro.jsonl  corridas de todos los agentes con tokens estimados
-  calidad.json            opcional: {"simon": {"revisadas": n, "cambiadas": n, "dif_prom": x}} medido en Bloque Neón
+  calidad.json            opcional: {"maximus": {"revisadas": n, "cambiadas": n, "dif_prom": x}} medido en Bloque Neón
   analitica.json          opcional: {"visitas": n, "visitantes": n, "paginas": {"#preparciales": n, ...}} (herramienta de analítica)
-  correo/resumen.md       opcional: resumen del correo del curso escrito por Ana (cuando el correo esté habilitado)
-Escribe Markdown. Ana agrega después la lectura en palabras y lo entrega al equipo."""
+  correo/resumen.md       opcional: resumen del correo del curso escrito por Dina (cuando el correo esté habilitado)
+Escribe Markdown. Dina agrega después la lectura en palabras y lo entrega al equipo."""
 import argparse, datetime as dt, glob, json, os, statistics as st
 from collections import Counter, defaultdict
 ap = argparse.ArgumentParser(); ap.add_argument('carpeta'); ap.add_argument('--hasta'); ap.add_argument('--rubrica')
@@ -27,9 +27,9 @@ out = [f"# Resumen semanal · {desde:%d/%m} al {hasta:%d/%m/%Y}", '']
 # 1. Complementarias
 out += ['## Cómo salieron las complementarias', '']
 filas = []
-for f in sorted(glob.glob(os.path.join(P, 'simon', '*.json'))):
+for f in sorted(glob.glob(os.path.join(P, 'maximus', '*.json'))):
     if en(os.path.basename(f)[:10]): filas += json.load(open(f))
-if not filas: out += ['Sin datos de Simón Plex esta semana.', '']
+if not filas: out += ['Sin datos de Maximus esta semana.', '']
 for act in sorted({r['actividad'] for r in filas}):
     rs = [r for r in filas if r['actividad'] == act]; notas = [r['puntos'] for r in rs]
     out += [f"### {act}", f"- Entregas calificadas: **{len(rs)}** · promedio **{num(st.mean(notas))}** / 5 · mediana {num(st.median(notas))} · bajo 3: {sum(n < 3 for n in notas)}"]
@@ -82,10 +82,11 @@ else:
 
 # 4. Evaluación de los agentes
 out += ['## Evaluación de los agentes', '']
-esperado = {'simon': 1, 'julian': 7, 'holgura': 7, 'dualberto': None}  # Ana no se califica a sí misma
+esperado = {'maximus': 1, 'julian': 7, 'holgura': 7, 'factibilius': None}  # Dina no se califica a sí misma
 cal = ld('calidad.json', {}) or {}
 porag = defaultdict(list); [porag[r['agente']].append(r) for r in reg]
 out += ['| Agente | Puntualidad | Errores | Calidad | Nota (1 a 5) | Comentario |', '|---|---|---|---|---|---|']
+notas_ag = {}
 for ag, esp in esperado.items():
     rs = porag.get(ag, [])
     if esp is None and not rs: out.append(f"| {ag} | no le tocaba | – | – | – | Corre solo al cierre de proyectos. |"); continue
@@ -97,10 +98,27 @@ for ag, esp in esperado.items():
     nota = 1 + 4 * (0.4 * punt + 0.3 * (1 - min(terr, 1)) + 0.3 * (q if q is not None else (1 - min(terr, 1))))
     if punt < 1: com.append(f"corrió {len(rs)} de {esp} veces")
     if er: com.append(f"{er} error" + ("es" if er > 1 else ""))
+    notas_ag[ag] = {'nota': round(nota, 1), 'comentario': '; '.join(com) or 'sin novedades'}
     out.append(f"| {ag} | {len(rs)}/{esp} | {er} | {'–' if q is None else f'{q * 100:.0f} %'} | **{num(nota, 1)}** | {'; '.join(com) or 'sin novedades'} |")
+json.dump(notas_ag, open(os.path.join(P, 'notas_agentes.json'), 'w'), ensure_ascii=False, indent=1)
 out += ['', 'Nota = 40 % puntualidad + 30 % sin errores + 30 % calidad (notas que el equipo no tuvo que cambiar). Sin medición de calidad, ese 30 % usa la tasa de errores.', '']
 
-# 5. Correo
+# 5. Avisos de Julián y buzón anónimo
+av = []
+ap_ = os.path.join(P, 'avisos', 'errores_frecuentes.jsonl')
+if os.path.exists(ap_): av = [json.loads(l) for l in open(ap_) if l.strip()]
+av = [x for x in av if en(x['fecha'])]
+out += ['## Errores repetidos en preparciales (avisos de Julián)', '']
+out += [f"- {x['prob']}: «{x['error']}» en {x['veces']} de {x['de']} intentos ({x['fecha']})" for x in av] or ['- Ninguno esta semana.']
+out += ['', '## Buzón anónimo', '']
+bz = [f for f in sorted(glob.glob(os.path.join(P, 'buzon', '*.csv'))) if en(os.path.basename(f)[:10])]
+if bz:
+    import csv
+    n = sum(max(0, len(list(csv.reader(open(f, encoding='utf-8-sig')))) - 1) for f in bz)
+    out += [f"- Respuestas nuevas: **{n}** (archivos: {', '.join(os.path.basename(f) for f in bz)}). Resumen en palabras abajo, escrito por Dina Mica.", '']
+else: out += ['- Sin respuestas nuevas (o el equipo aún no dejó el export en la carpeta privada buzon/).', '']
+
+# 6. Correo
 out += ['## Correo del curso', '']
 cp = os.path.join(P, 'correo', 'resumen.md')
 out += [open(cp).read() if os.path.exists(cp) else 'Pendiente: el correo del curso aún no está conectado.', '']

@@ -13,7 +13,7 @@ Cómo se cuentan los tokens:
   Además suma una base fija por corrida (instrucciones de la skill + herramientas, ~15.000 tokens) y
   multiplica la lectura por las vueltas de la conversación (cada paso vuelve a leer el contexto; factor 3).
 - Si el equipo conoce el número real (en la cuenta: Configuración → Uso; o en la consola si se usa una
-  clave de API), lo pasa con --tokens-reales y Ana Lisis lo usa para calibrar la estimación.
+  clave de API), lo pasa con --tokens-reales y Dina Mica lo usa para calibrar la estimación.
 Escribe una línea en CARPETA_PRIVADA/consumo/registro.jsonl."""
 import argparse, datetime, json, os
 BASE, CPT, IMG, VUELTAS = 15000, 3.5, 1600, 3

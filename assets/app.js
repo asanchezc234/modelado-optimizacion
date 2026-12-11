@@ -7,6 +7,7 @@ const f2=x=>x==null||isNaN(x)?'—':(+x).toFixed(2).replace('.',',');
 const n1=x=>String(x).replace('.',',');
 const mean=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const VER='20261211a';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)};
 const getJSON=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -29,26 +30,28 @@ const allG=a=>a.secs.flatMap(s=>s.grades);
 const done=()=>T.acts.filter(a=>a.done);
 
 /* ---------- Sesión ---------- */
+let AGJ=null;
 let ses=store.get('opti.ses');let profKey=null,LLAVE=null,llaveLista=false,RES=[],RES_META={};
 const isTeam=()=>!!ses&&(ses.rol==='prof'||ses.rol==='admin');
 const ROL={est:'Estudiante',prof:'Equipo docente',admin:'Administrador'};
 const ICO_U='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></svg>';
 function grpH(id,t,items){return`<div class="grp"><button type="button" class="gb" id="gb${id}" aria-expanded="false" aria-controls="gm${id}">${t}</button><div class="gm" id="gm${id}">${items.map(([h,b,sm])=>`<a href="#${h}"><b>${b}</b><small>${sm}</small></a>`).join('')}</div></div>`}
-const GEN=[['objetivo','El objetivo','Para qué hacemos esto'],['integrantes','Integrantes','Profesores, asistentes y doble monitor'],['reglamento','Reglamento','Evaluación, reglas e IA'],['calendario','Calendario','Semanas, entregas y exámenes']];
+const GEN=[['objetivo','El objetivo','Para qué hacemos esto'],['integrantes','Integrantes','Profesores, asistentes y monitores'],['reglamento','Reglamento','Evaluación, reglas e IA'],['calendario','Calendario','Semanas, entregas y exámenes']];
 function navItems(){const r=ses&&ses.rol;
  if(!r)return'<a href="#inicio">Inicio</a>';
  if(r==='est')return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+'<a href="#preparciales">Preparciales</a><a href="#banco">Banco de problemas</a><a href="#resultados">Resultados</a>';
- return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+grpH(2,'Acompañamiento',[['tablero','Tablero','Cómo va el semestre'],['resultados','Resultados','Calculadora y retroalimentación'],['seguimiento','Seguimiento','Intentos por estudiante']])+grpH(3,'Banco de problemas',[['preparciales','Preparciales','Parciales anteriores y simulacros'],['banco','Banco de problemas','Problemas por tema, con criterios']])+'<a href="#agentes">Agentes</a>'}
+ return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+grpH(2,'Acompañamiento',[['tablero','Tablero','Cómo va el semestre'],['seguimiento','Seguimiento','Busca un estudiante y mira su avance']])+grpH(3,'Banco de problemas',[['preparciales','Preparciales','Parciales anteriores y simulacros'],['banco','Banco de problemas','Problemas por tema, con criterios']])+'<a href="#agentes">Agentes</a>'}
 function setWho(){const r=ses&&ses.rol;
  document.body.classList.remove('r-none','r-est','r-prof','r-admin');document.body.classList.add('r-'+(r||'none'));document.body.classList.toggle('r-team',isTeam());
  $('#menu').innerHTML=navItems()+'<span class="who" id="who"></span>';const w=$('#who');
- if(!r){w.innerHTML=`<a class="btn-in" href="#entrar">${ICO_U}<span>Ingresar</span></a>`}
- else{w.innerHTML=(r==='est'?`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ICO_U}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`:`<a class="acct prof" href="#equipo"><i>${ICO_U}</i><span><b>${ROL[r]}</b><small>Panel del equipo</small></span></a>`)+'<button class="out" id="out">Salir</button>';
-  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;store.del('opti.ses');setWho();location.hash='#inicio';route()}}
- $('#heroActs').innerHTML=!r?'<a class="btn gold" href="#entrar">Elegir cómo entrar</a>':r==='est'?'<a class="btn gold" href="#preparciales">Practicar para el parcial</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>':'<a class="btn gold" href="#equipo">Ir al panel del equipo</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>';
+ if(!r){w.innerHTML=`<a class="btn-in" href="#ingresar">${ICO_U}<span>Ingresar</span></a>`}
+ else{w.innerHTML=(r==='est'?`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ICO_U}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`:`<span class="acct prof"><i>${ICO_U}</i><span><b>${ROL[r]}</b><small>${r==='admin'?'Acceso completo':'Usuario '+esc(ses.u||'')}</small></span></span>`)+'<button class="out" id="out">Salir</button>';
+  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;KDRAFT=null;store.del('opti.ses');setWho();location.hash='#inicio';route()}}
+ $('#abar').hidden=r!=='admin';document.body.classList.toggle('adm',r==='admin');
+ $('#heroActs').innerHTML=!r?'<a class="btn gold" href="#ingresar">Ingresar al curso</a><a class="btn ghost" href="#ingresar" data-rolsel="prof">Soy del equipo docente</a>':r==='est'?'<a class="btn gold" href="#preparciales">Practicar para el parcial</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>':'<a class="btn gold" href="#tablero">Ver el tablero</a><a class="btn ghost" href="#agentes">Los agentes</a>';
  const L=a=>a.map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
- $('#ft2').innerHTML=r?'<b>Generalidades del curso</b>'+L(GEN.map(g=>['#'+g[0],g[1]]))+'<a href="assets/programa-IIND2501-2026-20.pdf" download>Programa del curso</a>':'<b>Ingreso</b><a href="#entrar">Elegir cómo entrar</a><a href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Bloque Neón</a>';
- $('#ft3').innerHTML=!r?'':r==='est'?'<b>Estudiante</b>'+L([['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#resultados','Resultados']]):'<b>Equipo docente</b>'+L([['#equipo','Panel del equipo'],['#tablero','Tablero'],['#seguimiento','Seguimiento'],['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#agentes','Agentes']]);
+ $('#ft2').innerHTML=r?'<b>Generalidades del curso</b>'+L(GEN.map(g=>['#'+g[0],g[1]]))+'<a href="assets/programa-IIND2501-2026-20.pdf" download>Programa del curso</a>':'<b>Ingreso</b><a href="#ingresar">Ingresar al curso</a><a href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Bloque Neón</a>';
+ $('#ft3').innerHTML=!r?'':r==='est'?'<b>Estudiante</b>'+L([['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#resultados','Resultados']]):'<b>Equipo docente</b>'+L([['#tablero','Tablero'],['#seguimiento','Seguimiento'],['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#agentes','Agentes']]);
  markNav()}
 function markNav(){const h='#'+(location.hash.slice(1)||'inicio');$$('.menu a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===h?'page':'false'));$$('.grp').forEach(g=>g.classList.toggle('cur',!!g.querySelector('a[aria-current=page]')))}
 function logEv(tipo,id){if(!ses||ses.rol!=='est')return;const l=store.get('opti.log')||[];l.push({t:Date.now(),tipo,id});store.set('opti.log',l.slice(-400))}
@@ -77,7 +80,7 @@ async function abrirResultado(cod,key){const pw='opti|'+cod.trim()+'|'+key.trim(
 const foto=p=>'assets/fotos/'+((O.FOTOS||{})[p.id]||'tile-banco')+'.webp';
 const byId=id=>P.find(p=>p.id===id),tot=p=>p.crit.reduce((a,c)=>a+c[1],0);
 const resumen=p=>p.en.replace(/<table[\s\S]*?<\/table>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-function pcard(p,btn){return`<article class="nc"><div class="im"><img src="${foto(p)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="bd"><span class="meta">${esc(TEMAS[p.tema])}<i>·</i><span style="white-space:nowrap">Parcial ${p.par}</span></span><h3>${esc(p.t)}</h3><p>${esc(resumen(p).slice(0,150))}…</p><div class="cf"><button class="ob" data-try="${p.id}">${btn||'Ver enunciado'}</button><span class="note">${n1(tot(p).toFixed(1))} puntos · ${p.crit.length} criterios</span></div></div></article>`}
+function pcard(p,btn){return`<article class="nc"><div class="im"><img src="${foto(p)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="bd"><span class="meta">${esc(TEMAS[p.tema])}<i>·</i><span style="white-space:nowrap">Parcial ${p.par}</span></span><h3>${esc(p.t)}</h3><p>${esc(resumen(p).slice(0,150))}…</p><div class="cf"><button class="ob" data-try="${p.id}">${btn||'Ver enunciado'}</button><span class="note">${n1(tot(p).toFixed(1))} puntos · ${p.crit.length} criterios</span>${ses&&ses.rol==='est'&&hecho().includes(p.id)?'<span class="rsv"><i></i>Lo resolviste</span>':''}</div></div></article>`}
 const PRJIL=['<svg viewBox="8 2 188 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#ffffff52" stroke-width="1.4" fill="none"><path d="M30 40L80 30L130 55L170 35M30 40L60 95L110 110L130 55M80 30L110 110M60 95L130 55M110 110L165 105L170 35"/></g><path d="M30 40L80 30L130 55L165 105" stroke="#F2A900" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff"><circle cx="30" cy="40" r="5.5"/><circle cx="80" cy="30" r="4.5"/><circle cx="130" cy="55" r="4.5"/><circle cx="170" cy="35" r="4.5"/><circle cx="60" cy="95" r="4.5"/><circle cx="110" cy="110" r="4.5"/><circle cx="165" cy="105" r="5.5"/></g><g fill="none" stroke="#F2A900" stroke-width="2"><circle cx="30" cy="40" r="10"/><circle cx="165" cy="105" r="10"/></g></svg>',
  '<svg viewBox="8 2 188 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M26 14V130H192" stroke="#ffffff59" stroke-width="1.4" fill="none"/><g stroke="#ffffff42" stroke-width="1.3" stroke-dasharray="4 5"><path d="M14 22L190 57"/><path d="M118 8L188 118"/></g><path d="M26 130V60L76 32L140 45L172 96L172 130Z" fill="#00A79D" fill-opacity=".34" stroke="#7FD5CB" stroke-width="2" stroke-linejoin="round"/><g stroke="#F2A900" stroke-width="2" stroke-dasharray="5 4" opacity=".55"><path d="M56 70L134 125"/></g><path d="M88 9L190 80" stroke="#F2A900" stroke-width="2.6" stroke-linecap="round"/><circle cx="140" cy="45" r="5.5" fill="#F2A900"/><circle cx="140" cy="45" r="11" fill="none" stroke="#F2A900" stroke-width="1.6"/></svg>'];
 const icS=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -89,23 +92,86 @@ function projCards(){const steps=['Enunciado','Entregas','Calificado','Cuestiona
 const nw=(img,t,attr)=>{const a=attr.startsWith('href');return`<${a?'a':'button type="button"'} class="nw" ${attr}><span class="im"><img src="assets/fotos/${img}.webp" alt="" loading="lazy"></span><span class="bd"><b>${esc(t)}</b><span class="lm">Leer más</span></span></${a?'a':'button'}>`};
 const semKeys=()=>Object.keys(O.EQUIPO).sort();
 function home(){
- $('#newsHome').innerHTML=[nw('news-preparciales','Ya puedes practicar con los preparciales 1 y 2','href="#preparciales"'),
-  nw('news-heladeria','Heladería Polar: planea seis meses de inventario','data-try="b03"'),
-  nw('news-reparto','Una ruta de reparto que mejora con búsqueda local','data-try="b10"'),
-  nw('news-tablero','Así va el semestre, semana a semana','href="#tablero"')].join('');
- $('#projHome').innerHTML=projCards();
  const sp=semKeys().slice(-1)[0],C=O.CIFRAS||{};
- $('#statsHome').innerHTML=[[O.PREP.length,'preparciales'],[P.length,'problemas en el banco'],[C.estudiantes||0,'estudiantes en '+(C.semEst||'')],[(O.EQUIPO[sp]||[]).filter(p=>p.g==='prof'&&!p.ph).length,'profesores en '+sp]].map(([n,l])=>`<div><b data-to="${n}">${n}</b><span>${esc(l)}</span></div>`).join('');
- cuenta();reveal()}
+ $('#statsHome').innerHTML=(isTeam()?[[C.estudiantes||0,'estudiantes en '+(C.semEst||'')],[RES_META.n||0,'intentos de preparciales calificados'],[P.length,'problemas en el banco'],[O.AGENTES.length,'agentes trabajando']]:[[O.PREP.length,'preparciales'],[P.length,'problemas en el banco'],[C.estudiantes||0,'estudiantes en '+(C.semEst||'')],[(O.EQUIPO[sp]||[]).filter(p=>p.g==='prof'&&!p.ph).length,'profesores en '+sp]]).map(([n,l])=>`<div><b data-to="${n}">${n}</b><span>${esc(l)}</span></div>`).join('');
+ semana();novedades();errSemana();buzonA();if(ses&&ses.rol==='est')mapa();cuenta();reveal()}
+/* ---------- Fechas ---------- */
+const DMS=864e5;
+const fD=x=>{const[y,m,d]=String(x).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const hoy0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fCorta=x=>{const d=fD(x);return d.getDate()+' '+MES[d.getMonth()]};
+const fLarga=x=>{const d=fD(x);return d.getDate()+' de '+MESL[d.getMonth()]};
+/* ---------- Esta semana (data/semana.json, o calculada con el calendario) ---------- */
+let SEMANA=null;
+function semData(){const C=O.CAL,ini=fD(C.inicio),tot=O.WEEKS.length,fin=new Date(ini.getTime()+(tot+1)*7*DMS);
+ if(SEMANA&&SEMANA.semana)return{sem:SEMANA.semestre||C.sem,n:+SEMANA.semana,tot,re:false,tema:SEMANA.tema||'',ent:SEMANA.entregas||[],par:SEMANA.proximo_parcial||null,ref:hoy0(),ej:false};
+ let ref=hoy0(),ej=false;if(ref<ini||ref>=fin){ref=new Date(ini.getTime()+(6*7+2)*DMS);ej=true}
+ const c=Math.floor((ref-ini)/DMS/7)+1,re=c===C.receso+1,n=c>C.receso?c-1:c,wk=O.WEEKS.find(x=>x[0]===n);
+ const lun=new Date(ini.getTime()+(c-1)*7*DMS),dom=new Date(lun.getTime()+6*DMS);
+ const ent=O.FECHAS.filter(f=>/^Entrega/.test(f[2])&&fD(f[0])>=lun&&fD(f[0])<=dom).map(f=>({nombre:f[2],fecha:f[0]}));
+ if(wk&&!re)ent.unshift({nombre:(wk[2]==='comp'?'Complementaria: ':'')+wk[1],fecha:''});
+ const px=O.FECHAS.find(f=>f[3]==='ex'&&fD(f[0])>=ref);
+ return{sem:C.sem,n:re?C.receso:n,tot,re,tema:wk&&!re?wk[1]:'Semana de receso',ent,par:px?{nombre:px[2],fecha:px[0]}:null,ref,ej}}
+function semana(){const S=semData(),ex=O.FECHAS.filter(f=>f[3]==='ex').map(f=>{const c=Math.floor((fD(f[0])-fD(O.CAL.inicio))/DMS/7)+1;return[c>O.CAL.receso?c-1:c,f[2].replace('Examen ','')]});
+ $('#wkKick').textContent='Esta semana · '+S.sem;
+ $('#wkT').textContent=S.re?'Semana de receso':'Semana '+S.n+' de '+S.tot;
+ $('#wkMeta').textContent=S.ej?'Ejemplo con la semana '+S.n+' de '+S.sem+'. Se actualiza sola cuando empiece el próximo semestre.':(SEMANA?'Se actualiza cada noche desde Bloque Neón.':'Calculada con el calendario del curso.');
+ $('#wkBar').innerHTML=Array.from({length:S.tot},(_,k)=>{const w=k+1,x=ex.find(e=>e[0]===w);return`<i class="${w<S.n||(S.re&&w<=S.n)?'d':w===S.n&&!S.re?'c':''}${x?' x':''}"${x?` data-l="${esc(x[1])}"`:''}></i>`}).join('');
+ $('#wkTema').textContent=S.tema;const tm=O.WEEKS.find(x=>x[0]===S.n);
+ $('#wkTemaS').textContent=S.re?'Sin clases. Buen momento para un preparcial.':tm&&tm[2]==='lab'?'Semana de laboratorio de implementación.':tm&&tm[2]==='proj'?'Semana de entrega de proyecto.':'Taller en la complementaria de esta semana.';
+ $('#wkEnt').innerHTML=S.ent.length?S.ent.map(e=>`<li><span>${esc(e.nombre)}</span><em>${e.fecha?esc(fCorta(e.fecha)):'esta semana'}</em></li>`).join(''):'<li><span>Nada pendiente esta semana</span></li>';
+ if(S.par&&S.par.fecha){const dd=Math.max(0,Math.round((fD(S.par.fecha)-S.ref)/DMS));$('#wkDias').innerHTML=dd===0?'Hoy':`${dd}<small>${dd===1?'día':'días'}</small>`;$('#wkPar').textContent=S.par.nombre+' · desde el '+fLarga(S.par.fecha)}
+ else{$('#wkDias').textContent='—';$('#wkPar').textContent='No quedan parciales este semestre.'}}
+/* ---------- Mapa de progreso (problemas marcados como resueltos, en este computador) ---------- */
+const hecho=()=>store.get('opti.hecho')||[];
+const TCORTO=['Modelado lineal','Entero y binario','Inventarios','Método gráfico','Simplex','Dualidad','Búsqueda local','Prog. dinámica'];
+const MAPA_H=[[0,70,150],[1,235,72],[3,235,232],[2,400,46],[6,400,150],[4,400,256],[7,565,98],[5,565,256]],MAPA_E=[[0,1],[0,3],[1,2],[1,6],[3,4],[4,5],[2,7],[6,7]];
+function mapa(){const g=$('#mapG');if(!g)return;const H=hecho(),V=g.clientWidth&&g.clientWidth<540;
+ const st=TEMAS.map((_,i)=>{const ps=P.filter(p=>p.tema===i),dn=ps.filter(p=>H.includes(p.id)).length;return{t:ps.length,d:dn}});
+ const pos={};MAPA_H.forEach(([i,x,y])=>pos[i]=V?[48+(y-46)*(244/210),40+(x-70)*.84]:[x,y]);
+ const W=V?340:640,Hh=V?500:320,R=V?25:27,C=2*Math.PI*(R-2);
+ const ed=MAPA_E.map(([a,b])=>{const[x1,y1]=pos[a],[x2,y2]=pos[b];const on=st[a].d&&st[b].d;const[a1,b1,a2,b2]=V?[x1,y1+R+28,x2,y2-R-4]:[x1+R+4,y1,x2-R-4,y2];return`<path class="me${on?' on':''}" d="M${a1} ${b1}${V?`C${a1} ${(b1+b2)/2} ${a2} ${(b1+b2)/2} ${a2} ${b2}`:`C${(a1+a2)/2} ${b1} ${(a1+a2)/2} ${b2} ${a2} ${b2}`}"/>`}).join('');
+ const nd=TEMAS.map((t,i)=>{const[x,y]=pos[i],s=st[i],f=s.t?s.d/s.t:0,cl=f>=1?' full':f>0?' part':'';
+  return`<g class="mn${cl}" tabindex="0" role="button" data-mt="${i}" aria-label="${esc(t)}: ${s.d} de ${s.t} problemas resueltos"><circle class="bg" cx="${x}" cy="${y}" r="${R}"/>${f>0&&f<1?`<circle class="rg" cx="${x}" cy="${y}" r="${R-2}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}"/>`:''}<text class="ct" x="${x}" y="${y}">${f>=1?'✓':s.d+'/'+s.t}</text><text class="lb" x="${x}" y="${y+R+20}">${esc(TCORTO[i])}</text></g>`}).join('');
+ g.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Mapa de progreso por tema">${ed}${nd}</svg>`;
+ const tot=P.length,dn=P.filter(p=>H.includes(p.id)).length,dom=st.filter(x=>x.t&&x.d>=x.t).length;
+ const sig=P.find(p=>!H.includes(p.id)&&st[p.tema].d>0)||P.find(p=>!H.includes(p.id));
+ $('#mapS').innerHTML=`<span class="ch3">Tu avance</span><b class="big">${dn}<small> de ${tot}</small></b><div class="bar"><i style="width:${(100*dn/tot).toFixed(1)}%"></i></div><p>${dn?`Problemas resueltos. ${dom?`Dominas ${dom} ${dom===1?'tema':'temas'} de ${TEMAS.length}.`:'Aún no dominas un tema completo: ¡vas en camino!'}`:'Todavía no has marcado problemas. Abre uno del banco, resuélvelo y marca «Lo resolví».'}</p>${sig?`<div class="nx"><span class="ch3">Te sugerimos</span><b>${esc(sig.t)}</b><button type="button" class="btn gold sm" data-try="${sig.id}">Abrir el problema</button></div>`:'<div class="nx"><b>Resolviste todo el banco.</b></div>'}`}
+let mapRz;window.addEventListener('resize',()=>{clearTimeout(mapRz);mapRz=setTimeout(()=>{if(ses&&ses.rol==='est'&&!$('#v-inicio').hidden)mapa()},200)});
+/* ---------- El error de la semana (data/error_semana.json, o el ejemplo) ---------- */
+let ERRS=null;
+const limpio=x=>String(x||'').replace(/<\s*\/?\s*(script|iframe|object|embed|style|link|meta)[^>]*>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'').replace(/javascript:/gi,'');
+function errSemana(){const E=ERRS||O.ERROR_EJ;if(!E){$('#errS').hidden=true;return}
+ $('#eK').textContent='El error de la semana'+(ERRS?'':' · ejemplo');$('#eT').textContent=E.titulo;$('#eAct').textContent=(E.semana?'Semana '+E.semana+' · ':'')+(E.actividad||'');
+ $('#eD').innerHTML=limpio(E.descripcion_html);$('#ePct').textContent=(E.cuantos_pct!=null?E.cuantos_pct:'—')+' %';
+ $('#eEj').innerHTML=limpio(E.ejercicio_html);$('#ePi').innerHTML=limpio(E.pista_html);$('#eSo').innerHTML=limpio(E.solucion_html);$$('#errS details').forEach(x=>x.open=false)}
+/* ---------- Buzón anónimo ---------- */
+function buzonA(){const u=O.BUZON_ANON,b=$('#bzGo');if(u){b.href=u;b.removeAttribute('aria-disabled');b.removeAttribute('tabindex');$('#bzNote').textContent='Se abre en una pestaña nueva. No pide tu nombre ni tu correo.'}
+ else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.setAttribute('tabindex','-1');$('#bzNote').textContent='El formulario se abre al empezar el semestre.'}}
+/* ---------- Novedades (data/novedades.json, o las de respaldo) ---------- */
+let NOVS=null;
+function novedades(){const L=(NOVS&&NOVS.items&&NOVS.items.length?NOVS.items:O.NOVEDADES).slice(0,6);
+ const ult=L.map(x=>x.fecha).sort().slice(-1)[0];
+ $('#nvMeta').textContent=(NOVS?(isTeam()?'Las escribe Holgura cada noche desde Bloque Neón':'Se actualizan cada noche desde Bloque Neón'):'Novedades del sitio')+(ult?' · última del '+fLarga(ult):'');
+ $('#newsHome').innerHTML=L.map(x=>{const d=fD(x.fecha),ext=x.enlace&&/^https?:/.test(x.enlace),inner=`<time datetime="${esc(x.fecha)}"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></time><div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto||'')}</p>${x.enlace?'<span class="lm">'+(ext?'Abrir enlace':'Ver más')+'</span>':''}</div>`;
+  return`<li>${x.enlace&&/^(https?:|#)/.test(x.enlace)?`<a href="${esc(x.enlace)}"${ext?' target="_blank" rel="noopener"':''}>${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}
 /* Contadores que suben al aparecer */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ioC='IntersectionObserver' in window&&!calm?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ioC.unobserve(e.target);const el=e.target,to=+el.dataset.to,t0=performance.now(),dur=1700;
  const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}),{threshold:.6}):null;
 function cuenta(){if(!ioC)return;$$('[data-to]').forEach(el=>{el.textContent='0';ioC.observe(el)})}
 
+/* ---------- En qué vamos ---------- */
+function rumbo(){const E=O.EN_QUE_VAMOS;if(!E||!$('#rm'))return;const n=E.items.length,k=E.items.filter(x=>x[0]==='ok').length;
+ $('#rmF').textContent='Lo que ya está probado y lo que falta, al '+fLarga(E.fecha)+' de '+E.fecha.slice(0,4)+'.';
+ $('#rmS').innerHTML=`<b>${k}<small> de ${n}</small></b><span>pasos probados</span><div class="rmbar">${E.items.map(x=>`<i class="${x[0]}"></i>`).join('')}</div>`;
+ $('#rm').style.setProperty('--k',k);$('#rm').style.setProperty('--n',n);
+ $('#rm').innerHTML=E.items.map(([st,t,p],i)=>`<li class="${st}"><span class="rmn">${st==='ok'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>':String(i+1).padStart(2,'0')}</span><span class="rmt">${st==='ok'?'Probado':'En preparación'}</span><b>${esc(t)}</b><p>${esc(p)}</p></li>`).join('')}
+
 /* ---------- Integrantes ---------- */
 let sem=semKeys().slice(-1)[0];
-const GRP=[[['prof'],'Profesores','teal'],[['asis','mon'],'Asistentes graduados y doble monitor','white']];
+const GRP=[[['prof'],'Profesores','teal'],[['asis'],'Asistentes graduados','white'],[['mon'],'Monitores','gray']];
+const GTX={asis:['Llevan el trabajo asistido','Dirigen las complementarias, diseñan y califican los entrenamientos y responden tus dudas en su sección.','asistente graduado','asistentes graduados'],mon:['Te acompañan en la complementaria','Apoyan las complementarias, resuelven dudas y preparan los simulacros de parcial.','monitor','monitores']};
 const iniN=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
 const icoMail='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
 const full=p=>{if(p&&p.ref&&!p.cv){const o=(O.EQUIPO[p.ref[0]]||[]).find(x=>x.n===p.ref[1]);if(o)return{...p,cv:o.cv,t:p.t||o.t}}return p};
@@ -114,7 +180,11 @@ function team(){const ks=semKeys();$('#semSeg').innerHTML=[...ks].reverse().map(
  const card=(p,i)=>{if(p.ph)return`<div class="mc ph0" role="img" aria-label="${esc(p.r)}: por confirmar"><span class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="ov"><b class="nm">Por confirmar</b><span class="rl">${esc(p.r)}</span></span></div>`;
   const ln=p.g==='prof'?p.mag:p.cs,tx=p.g==='prof'?p.ar:p.d;
   return`<button type="button" class="mc" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver más')}"><span class="ph">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="ov"><b class="nm">${esc(p.n)}</b><span class="rl">${esc(p.r)}</span><span class="mx"><span>${ln?`<span class="mg">${esc(ln)}</span>`:''}${tx?`<span class="ds">${esc(tx)}</span>`:''}${p.e?`<span class="em">${icoMail}${esc(p.e)}</span>`:''}<span class="vm">Ver más</span></span></span></span></button>`};
- $('#teamWrap').innerHTML=GRP.map(([gs,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>gs.includes(p.g));if(!ps.length)return'';return`<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg">${ps.map(([p,i])=>card(p,i)).join('')}</div></div></section>`}).join('');
+ const pp=(p,i)=>`<button type="button" class="pp" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver perfil')}"><span class="av">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="pb"><b>${esc(p.n)}</b><span class="pr${p.r==='Doble monitor'?' dm':''}">${esc(p.r)}</span>${p.cs?`<span class="ps">${esc(p.cs)}</span>`:''}${p.e?`<span class="pe">${icoMail}${esc(p.e)}</span>`:''}</span><span class="pv">Ver perfil</span></button>`;
+ $('#teamWrap').innerHTML=GRP.map(([gs,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>gs.includes(p.g));if(!ps.length)return'';
+  if(gs[0]==='prof')return`<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg">${ps.map(([p,i])=>card(p,i)).join('')}</div></div></section>`;
+  const X=GTX[gs[0]],ok=ps.filter(([p])=>!p.ph),ph=ps.length-ok.length;
+  return`<section class="band ${cl} tg2"><div class="in rg2"><div class="rgh"><span class="ch3">${t}</span><h2>${X[0]}</h2><p>${X[1]}</p><span class="rgn"><b>${ps.length}</b>${ps.length===1?X[2]:X[3]}${ph?` · ${ph} por confirmar`:''}</span></div><div class="pcg">${ok.map(([p,i])=>pp(p,i)).join('')}${ph?`<div class="pp ph"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="pb"><b>${ph} ${ph===1?X[2]:X[3]} por confirmar</b><span class="ps">Sus nombres aparecen aquí cuando el equipo los confirme.</span></span></div>`:''}</div></div></section>`}).join('');
  reveal()}
 let pdLast=null;
 function openPerfil(i){const p=full(O.EQUIPO[sem][i]);if(!p||p.ph)return;pdLast=document.activeElement;const d=$('#pDlg');d.style.setProperty('--c',p.c);
@@ -150,31 +220,37 @@ function linea(){const L=O.LINEA,cols=[1,2,3,4,5,6,7,8,0,9,10,11,12,13,14,15,16]
  const x=L[tlSel];$('#tlD').innerHTML=x?`<em>${x[0]?'Semana '+x[0]:'Receso'}</em><b>${esc(x[1])}</b><p>${esc(x[2])}</p>`:'';
  if(!$('#tll'))$('#tlD').insertAdjacentHTML('afterend',`<div class="tll" id="tll"><span><i style="--c:${TLC.ent}"></i>Entrenamientos</span><span><i style="--c:${TLC.ex}"></i>Exámenes</span><span><i style="--c:${TLC.in}"></i>Inicio</span><span><i style="--c:${TLC.re}"></i>Receso</span></div>`)}
 const RT=[['examenes','Exámenes','<path d="M6 3h9l3 3v15H6Z"/><path d="M9 9h6M9 13h6M9 17h3"/>'],['entrenamientos','Entrenamientos','<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/>'],['sustentaciones','Sustentaciones','<path d="M4 5h16v10H9l-5 4Z"/><path d="M8 9h8M8 12h5"/>']];
-let rtSel=0,hot=[];
-function rtab(){$('#rtabs').innerHTML=RT.map(([id,t,ic],i)=>`<button type="button" role="tab" aria-selected="${i===rtSel}" data-rt="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${t}</button>`).join('');
- const id=RT[rtSel][0];const items=[...regla(id).l];if(id==='sustentaciones'){const ex=regla('entrenamientos').l.find(x=>/sustentar/.test(x));if(ex)items.push(ex)}
- let w='';
- if(id==='examenes'){const E=O.EJ;w=`<div class="play"><h3>Así se califica la parte abierta</h3><p class="lead">Se califica restricción por restricción. Esta tiene dos errores típicos: tócalos para verlos.</p><div class="fx"><small>${esc(E.t)}</small><span>${E.fx}</span><button type="button" class="hot" data-hot="0" aria-expanded="${hot.includes(0)}">¿para qué j?</button></div><div class="fx" style="margin-top:10px"><span>${E.par}</span><button type="button" class="hot" data-hot="1" aria-expanded="${hot.includes(1)}">¿en qué unidades?</button></div>${hot.map(k=>`<p class="why">${E.e[k]}</p>`).join('')}${hot.length===2?`<p class="note" style="margin:14px 0 0">Bien escrita: ∑<sub>i∈I</sub> x<sub>ij</sub> ≤ Q<sub>j</sub> ∀ j ∈ J, con Q<sub>j</sub> en unidades de producto por semana.</p>`:''}</div>`}
- if(id==='entrenamientos')w=`<div class="play"><h3>¿Y si entrego tarde?</h3><p class="lead">Mueve la barra para ver sobre cuánto se califica tu entrega.</p><div class="sl"><input type="range" id="late" min="0" max="240" step="10" value="0" aria-label="Minutos de retraso"><div class="slv"><span>A tiempo</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span></div></div><div class="slr" id="lateR"></div></div>`;
- if(id==='sustentaciones')w=`<div class="play"><h3>¿A quién le toca sustentar?</h3><p class="lead">En pareja, cualquiera de los dos puede ser llamado, y esa nota reemplaza la del grupo.</p><div class="duo"><span id="dA">A</span><em>o</em><span id="dB">B</span></div><div class="dres" id="dRes" aria-live="polite">Toca «Sortear» y mira qué pasa.</div><p style="text-align:center;margin:8px 0 0"><button type="button" class="ob" id="dGo">Sortear</button></p></div>`;
- $('#rpanel').innerHTML=`<ol class="rl2">${items.map((x,i)=>`<li data-n="${i+1}">${esc(x)}</li>`).join('')}</ol>${w}`;
- $('#rpanel').style.animation='none';void $('#rpanel').offsetWidth;$('#rpanel').style.animation='';
- if(id==='entrenamientos')late()}
+let hot=[];
+const R3K={examenes:['28 % + 28 %','Parcial y final, individuales y presenciales'],entrenamientos:['En pareja','10 % + 10 %, con sustentación individual'],sustentaciones:['Semanas 8 y 16','Por escrito, sobre tu propio entrenamiento']};
+function rtab(){const E=O.EJ;
+ const W={examenes:`<div class="play"><h4>Así se califica la parte abierta</h4><p class="lead">Restricción por restricción. Esta tiene dos errores típicos: tócalos.</p><div class="fx"><small>${esc(E.t)}</small><span>${E.fx}</span><button type="button" class="hot" data-hot="0" aria-expanded="${hot.includes(0)}">¿para qué j?</button></div><div class="fx" style="margin-top:10px"><span>${E.par}</span><button type="button" class="hot" data-hot="1" aria-expanded="${hot.includes(1)}">¿en qué unidades?</button></div>${hot.map(k=>`<p class="why">${E.e[k]}</p>`).join('')}${hot.length===2?`<p class="note" style="margin:14px 0 0">Bien escrita: ∑<sub>i∈I</sub> x<sub>ij</sub> ≤ Q<sub>j</sub> ∀ j ∈ J, con Q<sub>j</sub> en unidades de producto por semana.</p>`:''}</div>`,
+  entrenamientos:`<div class="play"><h4>¿Y si entrego tarde?</h4><p class="lead">Mueve la barra y mira sobre cuánto se califica.</p><div class="sl"><input type="range" id="late" min="0" max="240" step="10" value="0" aria-label="Minutos de retraso"><div class="slv"><span>A tiempo</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span></div></div><div class="slr" id="lateR"></div></div>`,
+  sustentaciones:`<div class="play"><h4>¿A quién le toca sustentar?</h4><p class="lead">Cualquiera de los dos puede ser llamado, y esa nota reemplaza la del grupo.</p><div class="duo"><span id="dA">A</span><em>o</em><span id="dB">B</span></div><div class="dres" id="dRes" aria-live="polite">Toca «Sortear» y mira qué pasa.</div><p style="text-align:center;margin:8px 0 0"><button type="button" class="ob" id="dGo">Sortear</button></p></div>`};
+ $('#r3').innerHTML=RT.map(([id,t,ic])=>{const items=[...regla(id).l];if(id==='sustentaciones'){const ex=regla('entrenamientos').l.find(x=>/sustentar/.test(x));if(ex)items.push(ex)}
+  return`<article class="r3c"><header><i>${icS(ic)}</i><div><h3>${t}</h3><b>${R3K[id][0]}</b><span>${R3K[id][1]}</span></div></header><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${W[id]}</article>`}).join('');
+ late()}
 function late(){const v=+$('#late').value,r=$('#lateR');const h=v>=60?`${Math.floor(v/60)} h${v%60?' '+(v%60)+' min':''}`:`${v} min`;
  if(!v){r.className='slr';r.innerHTML='<b>Sobre 5,0</b><span>Entrega a tiempo: se califica sobre la nota completa.</span>'}
  else if(v<=120){r.className='slr mid';r.innerHTML=`<b>Sobre 4,0</b><span>${h} de retraso: la nota máxima baja a 4,0.</span>`}
  else{r.className='slr no';r.innerHTML=`<b>No se recibe</b><span>${h} de retraso: después de dos horas la entrega ya no se recibe.</span>`}}
 function sorteo(){const a=$('#dA'),b=$('#dB'),r=$('#dRes'),bt=$('#dGo');bt.disabled=true;let n=0;const fin=9+Math.floor(Math.random()*2);
  const t=setInterval(()=>{const on=n%2===0;a.classList.toggle('on',on);b.classList.toggle('on',!on);n++;if(n>fin){clearInterval(t);bt.disabled=false;r.innerHTML=`Le tocó a <b>${n%2?'A':'B'}</b>. Por eso los dos deben poder explicar todo el entrenamiento.`}},calm?0:140)}
-let iaI=0,iaR=[],iaA=null;
-function ia(){const Q=O.IAQ,g=$('#iag');const prog=`<div class="iap">${Q.map((q,i)=>`<i class="${iaR[i]===true?'ok':iaR[i]===false?'bad':i===iaI?'cur':''}"></i>`).join('')}</div>`;
- if(iaI>=Q.length){const k=iaR.filter(Boolean).length;g.innerHTML=`<div class="iacard iafin"><span class="q">Resultado</span><b>${k} de ${Q.length}</b><p class="s">${k===Q.length?'Perfecto: conoces las reglas de IA del curso.':'Repasa las explicaciones: la regla es declarar la herramienta y el prompt, y poder sustentar lo que entregas.'}</p><button type="button" class="ob" id="iaRe">Volver a jugar</button></div>${prog}`;return}
- const q=Q[iaI];g.innerHTML=`<div class="iacard"><span class="q">Situación ${iaI+1} de ${Q.length}</span><p class="s">${esc(q[0])}</p>${iaA===null?`<div class="iab"><button type="button" class="si" data-ia="1">Se vale</button><button type="button" class="no" data-ia="0">No se vale</button></div>`:`<div class="iar ${iaA===q[1]?'ok':'bad'}"><b>${iaA===q[1]?'¡Correcto!':'No exactamente.'}</b>${esc(q[2])}</div><p style="margin:20px 0 0"><button type="button" class="btn" id="iaN">${iaI+1<Q.length?'Siguiente situación':'Ver resultado'}</button></p>`}</div>${prog}`}
-function reglamento(){pie();linea();rtab();ia();
+let iaS=0;
+const ICK='<path d="m6 12.5 4 4 8-9"/>',ICX='<path d="M7 7l10 10M17 7 7 17"/>';
+function ia(){const A=O.IA_ACT||[];$('#iaSeg').innerHTML=A.map((a,i)=>`<button aria-pressed="${i===iaS}" data-ias="${i}">${esc(a[0])}</button>`).join('');const a=A[iaS];if(!a)return;
+ $('#iaw').innerHTML=`<div class="iac si"><h3><i>${icS(ICK)}</i>Se vale</h3><ul>${a[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="iac no"><h3><i>${icS(ICX)}</i>No se vale</h3><ul>${a[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ $('#iaw').style.animation='none';void $('#iaw').offsetWidth;$('#iaw').style.animation=''}
+function reglamento(){pie();linea();rtab();ia();atencion();
  $('#facts').innerHTML=[['3,00','nota mínima para aprobar el curso'],['1,50 a 5,00','escala de la nota final, con dos decimales'],['Sobre 4,0','si entregas hasta 2 horas tarde; después ya no se recibe']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  const G=O.PROGRAMA||{};if(G.pdf){$('#dlProg').href=G.pdf;$('#dlNote').textContent=`Programa ${G.sem} · PDF · ${G.kb} KB`}
- const mailL=t=>esc(t).replace(/([\w.]+@[\w.]+\.\w+)/,'<a href="mailto:$1">$1</a>');
- $('#att').innerHTML=(O.ATENCION||[]).map(([t,d,ic,n,u])=>n?`<div class="pz"><b class="pzn">${esc(n)}<small>${esc(u)}</small></b><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`:`<div class="ac"><i>${icS(ICA[ic]||ICA.doc)}</i><h3>${esc(t)}</h3><p>${mailL(d)}</p></div>`).join('');reveal()}
+ reveal()}
+function atencion(){const B=O.BOOKINGS,A=O.ATENCION||[],g=k=>A.find(x=>x[2]===k)||['','',''];const mailL=t=>esc(t).replace(/([\w.]+@[\w.]+\.\w+)/,'<a href="mailto:$1">$1</a>');
+ const slots=[[0,1],[0,3],[1,0],[1,2],[2,1],[2,4],[3,3],[4,0],[4,2]],on=[[1,2],[3,3]];
+ const cal=`<svg class="atcal" viewBox="0 0 220 132" aria-hidden="true">${['L','M','M','J','V'].map((dd,c)=>`<text x="${22+c*44}" y="14">${dd}</text>`).join('')}${slots.map(([c,r])=>{const o=on.some(x=>x[0]===c&&x[1]===r);return`<rect x="${4+c*44}" y="${24+r*21}" width="36" height="15" rx="3" class="${o?'o':''}"/>`}).join('')}</svg>`;
+ $('#atw').innerHTML=`<div class="atB"><span class="ch3">${esc(g('cal')[0])}</span><h3>Reserva una franja corta con alguien del equipo</h3><p>${esc(g('cal')[1])} Llega con tu duda concreta y, si puedes, con lo que ya intentaste.</p>${B?`<a class="btn gold" href="${esc(B)}" target="_blank" rel="noopener">Reservar en Bookings</a>`:'<span class="btn gold off" aria-disabled="true">Reservar en Bookings</span><p class="note">El enlace de Bookings se publica aquí al empezar el semestre.</p>'}${cal}</div>
+ <div class="atS"><div class="atc"><i>${icS(ICA.mail)}</i><div><h3>${esc(g('mail')[0])}</h3><p>${mailL(g('mail')[1])}</p></div></div><div class="atc"><i>${icS(ICA.doc)}</i><div><h3>${esc(g('doc')[0])}</h3><p>${esc(g('doc')[1])}</p><a class="more" href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Abrir Bloque Neón</a></div></div></div>`;
+ const strip=(n,hab)=>{const ds=['L','M','M','J','V','S','D'];let o='<span class="d0">Día 0</span>',c=0,k=hab?3:0;while(c<n){const wd=ds[(k+1)%7];const we=hab&&(wd==='S'||wd==='D');o+=`<span class="${we?'we':'on'}">${we?wd:++c}</span>`;k++}return`<div class="strip">${o}</div>`};
+ $('#atP').innerHTML=A.filter(x=>x[3]).map(([t,dd,ic,n,u])=>`<div class="atq"><div class="atqh"><b>${esc(n)}</b><span>${esc(u)}</span></div><h4>${esc(t)}</h4>${strip(+n,/hábiles/.test(u))}<p>${esc(dd)}</p></div>`).join('')}
 const ICA={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',doc:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'};
 
 /* ---------- Resultados: calculadora de nota ---------- */
@@ -203,7 +279,7 @@ function chart(id,fn){charts[id]=fn;const s=document.getElementById(id);ro.obser
 function tablero(){const d=done(),g=d.flatMap(allG),m=mean(g),last=d[d.length-1],prev=d[d.length-2];const ml=last?mean(allG(last)):null,mp=prev?mean(allG(prev)):null;const low=g.filter(x=>x<3).length;
  const best=d.length?[...d].sort((a,b)=>mean(allG(b))-mean(allG(a)))[0]:null;
  $('#tH1').textContent=d.length?`Promedio ${f2(m)} tras ${d.length} semanas`:'Tablero del semestre';
- $('#tLead').textContent=T.ejemplo?'Datos de ejemplo hasta la primera corrida del jueves. Simón Plex califica con las rúbricas del curso y cada asistente publica las notas en Bloque Neón.':'Calificación semanal con las rúbricas del curso, revisada por el equipo.';
+ $('#tLead').textContent=T.ejemplo?'Datos de ejemplo hasta la primera corrida del jueves. Maximus califica con las rúbricas del curso y cada asistente publica las notas en Bloque Neón.':'Calificación semanal con las rúbricas del curso, revisada por el equipo.';
  $('#tKick').textContent='Acompañamiento · vista del equipo docente';
  const dl=ml!=null&&mp!=null?ml-mp:null;
  $('#kpis').innerHTML=[[g.length.toLocaleString('es-CO'),'entregas calificadas',`${d.length} de 16 semanas`,''],[f2(m),'promedio general sobre 5,0',dl==null?'':`${dl>=0?'↑':'↓'} ${f2(Math.abs(dl))} frente a la semana anterior`,dl==null?'':dl>=0?'up':'dn'],[g.length?Math.round(low/g.length*100)+' %':'—','de las entregas por debajo de 3,0',`${low.toLocaleString('es-CO')} entregas`,''],[best?'Semana '+best.w:'—','la mejor semana',best?best.name:'','']].map(([n,l,e,c])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span>${e?`<em class="${c}">${esc(e)}</em>`:''}</div>`).join('');
@@ -239,13 +315,14 @@ function drawHist(g){const s=$('#hist'),W=s.clientWidth,H=s.clientHeight;if(!W)r
 let prep=1,tStart=0,tInt=null,curP=null;
 const how=()=>O.BUZON&&O.BUZON.startsWith('https://')?`en el <a href="${esc(O.BUZON)}">buzón «Preparciales» de Bloque Neón</a> con tu cuenta Uniandes`:'en el buzón «Preparciales» del curso en Bloque Neón, con tu cuenta Uniandes';
 function prepR(){$('#prepTabs').innerHTML=O.PREP.map(x=>`<button aria-pressed="${x.n===prep}" data-prep="${x.n}">Preparcial ${x.n}</button>`).join('');const x=O.PREP.find(y=>y.n===prep),im=['slot-1','slot-2'];
-  $('#prepBody').innerHTML=`<h2 class="h2">Preparcial ${x.n}</h2><p class="sub">${esc(x.temas)}</p><div class="slots">${x.slots.map((s,i)=>`<div class="slot"><img src="assets/fotos/${im[i%2]}.webp" alt="" loading="lazy"><div><h3>${esc(s)}</h3><p>Enunciado y criterios de calificación en preparación.</p></div></div>`).join('')}</div><h3 class="simh">Simulacro de práctica</h3><p>${x.sim.length} problemas · 90 minutos sugeridos</p><div class="news">${x.sim.map(id=>pcard(byId(id))).join('')}</div>`;setTimeout(reveal,0)}
+  $('#prepBody').innerHTML=`<h2 class="h2">Preparcial ${x.n}</h2><p class="sub">${esc(x.temas)}</p><div class="slots">${x.slots.map((s,i)=>`<div class="slot"><img src="assets/fotos/${im[i%2]}.webp" alt="" loading="lazy"><div><span class="sk">Parcial real · 90 minutos</span><h3>${esc(s)}</h3><p class="sa">${['enunciado','criterios'].map(k=>{const u=((O.PARCIALES||{})[s]||{})[k];const t=k==='enunciado'?'Enunciado':'Criterios de calificación';return u?`<a class="sb" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:`<span class="sb off" title="Se publica cuando el equipo cargue el PDF">${t}</span>`}).join('')}</p></div></div>`).join('')}</div><h3 class="simh">Simulacro de práctica</h3><p>${x.sim.length} problemas · 90 minutos sugeridos</p><div class="news">${x.sim.map(id=>pcard(byId(id))).join('')}</div>`;setTimeout(reveal,0)}
 function banco(){const t=$('#fTema').value,pa=$('#fPar').value,q=$('#fQ').value.toLowerCase().trim();const l=P.filter(p=>(t===''||p.tema==t)&&(pa===''||p.par==pa)&&(!q||(p.t+' '+p.en).toLowerCase().includes(q)));
  setTimeout(reveal,0);$('#bCount').textContent=`${l.length} de ${P.length} problemas`;$('#bancoList').innerHTML=l.length?l.map(p=>pcard(p)).join(''):'<p class="note">Ningún problema con esos filtros.</p>'}
 function openP(id){curP=byId(id);$('#dlgT').textContent=curP.t;$('#dlgEn').innerHTML=curP.en;
  $('#dlgCr').innerHTML=`<b>Cómo se califica (${n1(tot(curP).toFixed(1))} puntos)</b><ul>${curP.crit.map(c=>`<li>${esc(c[0])}: ${n1(c[1])}</li>`).join('')}</ul>`;
  $('#dlgHow').innerHTML=`Para entregar: escribe «${esc(curP.t)}», tu código y tu clave en la primera hoja y súbelo ${how()}. La solución aparece en Resultados cuando se califique tu intento.`;
- $('#dlg').hidden=false;tStart=Date.now();clearInterval(tInt);$('#dlgTimer').textContent='Cronómetro iniciado.';tInt=setInterval(()=>{$('#dlgTimer').textContent=`Llevas ${Math.floor((Date.now()-tStart)/60000)} min en este problema.`},15000);logEv('abrir',id);$('#dlgX').focus()}
+ dDone();$('#dlg').hidden=false;tStart=Date.now();clearInterval(tInt);$('#dlgTimer').textContent='Cronómetro iniciado.';tInt=setInterval(()=>{$('#dlgTimer').textContent=`Llevas ${Math.floor((Date.now()-tStart)/60000)} min en este problema.`},15000);logEv('abrir',id);$('#dlgX').focus()}
+function dDone(){const on=!!curP&&hecho().includes(curP.id),b=$('#dlgDone');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Lo resolviste':'Lo resolví'}
 function closeP(){if($('#dlg').hidden)return;$('#dlg').hidden=true;clearInterval(tInt);if(curP)logEv('cerrar:'+Math.round((Date.now()-tStart)/60000),curP.id)}
 function myLog(){const l=(store.get('opti.log')||[]).filter(e=>e.tipo.startsWith('cerrar'));if(!l.length){$('#myLog').innerHTML='<p class="note">Aún no has abierto problemas.</p>';return}
  const by={};l.forEach(e=>{const m=+e.tipo.split(':')[1]||0;(by[e.id]=by[e.id]||{n:0,m:0,t:0});by[e.id].n++;by[e.id].m+=m;by[e.id].t=Math.max(by[e.id].t,e.t)});
@@ -258,16 +335,10 @@ function showRes(list){$('#resBody').innerHTML=`<p><b>${list.length}</b> intento
 /* ---------- Seguimiento (equipo) ---------- */
 const fF=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/.exec(x||'');if(!m)return[x||'—',''];const ms=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];let h=+m[4];const ap=h>=12?'p. m.':'a. m.';h=h%12||12;return[`${+m[3]} ${ms[+m[2]-1]} ${m[1]}`,m[4]?`a las ${h}:${m[5]} ${ap}`:'']};
 let EQ=null;
-async function seguimiento(){const b=$('#segBody');if(!profKey){b.innerHTML='<div class="pan">Ingresa con la clave del equipo.</div>';return}
- if(!EQ){const env=await getJSON('data/equipo.json');if(!env||!env.ct){b.innerHTML='<div class="pan"><h3>Aún no hay datos de seguimiento</h3><p class="lead">La primera corrida nocturna los genera a partir del buzón «Preparciales» de Bloque Neón, cifrados con la llave del equipo.</p></div>';return}
-  try{EQ=await abrirSobre(env)}catch(e){b.innerHTML='<div class="pan">No se pudo abrir el archivo de seguimiento con esta clave.</div>';return}}
- const L=EQ.esfuerzo||[],act=L.filter(x=>x.intentos>0);
- b.innerHTML=`<div class="kpis"><div class="kp"><b>${act.length}</b><span>estudiantes con intentos</span><em>de ${L.length} inscritos</em></div><div class="kp"><b>${L.reduce((a,x)=>a+x.intentos,0)}</b><span>intentos en total</span></div><div class="kp"><b>${f2(mean(act.map(x=>x.prom)))}</b><span>nota media de práctica</span></div><div class="kp"><b>${esc(fF(EQ.generado)[0])}</b><span>última corrida</span><em>${esc(fF(EQ.generado)[1])}</em></div></div>
- <div class="pan" style="margin-top:24px"><div class="tools"><label style="flex:1 1 220px">Buscar código o sección<input id="segQ" type="search"></label></div><div class="scroll"><table id="segT"></table></div></div>`;
- const draw=()=>{const q=($('#segQ').value||'').toLowerCase();$('#segT').innerHTML=`<thead><tr><th>Código</th><th>Sección</th><th>Intentos</th><th>Promedio</th><th>Último intento</th></tr></thead><tbody>${L.filter(x=>!q||(x.codigo+' '+x.seccion).toLowerCase().includes(q)).sort((a,b)=>b.intentos-a.intentos).map(x=>`<tr><td>${esc(x.codigo)}</td><td>${esc(x.seccion)}</td><td class="num">${x.intentos}</td><td class="num">${f2(x.prom)}</td><td>${esc(x.ultimo||'—')}</td></tr>`).join('')||`<tr><td colspan="5" class="empty">${q?'Ningún estudiante coincide con la búsqueda.':'Todavía no hay intentos de preparciales. Julián los tomará cada noche del buzón de Bloque Neón.'}</td></tr>`}</tbody>`};
- $('#segQ').addEventListener('input',draw);draw();
- const Q=EQ.cuestionarios||[];b.insertAdjacentHTML('beforeend',`<div class="pan" style="margin-top:24px"><h3>Cuestionarios personalizados</h3><p class="lead">Uno por estudiante, sobre su propio proyecto o laboratorio. Los crea Dualberto en Bloque Neón, ocultos y con acceso especial solo para ese estudiante.</p>${Q.length?`<div class="scroll"><table><thead><tr><th>Actividad</th><th>Sección</th><th>Estudiante</th><th>Preguntas</th><th>Estado en Bloque Neón</th></tr></thead><tbody>${Q.map(x=>`<tr><td>${esc(x.actividad)}</td><td>${esc(x.seccion)}</td><td>${esc(x.estudiante)}</td><td class="num">${esc(x.preguntas)}</td><td><span class="sdot${x.visible?' ok':''}">${esc(x.estado)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aún no hay cuestionarios creados.</p>'}<p class="note" style="margin-top:12px">Para crear los de una actividad, pídele a Dualberto, el agente del curso: «crea los cuestionarios personalizados de [actividad] para las secciones [n]».</p></div>`);
- $('#cfgLink').hidden=false}
+async function seguimiento(){const b=$('#segBody');$('#segAgg').hidden=true;if(!profKey)return;
+ if(!EQ){const env=await getJSON('data/equipo.json');if(!env||!env.ct)return;try{EQ=await abrirSobre(env)}catch(e){return}}
+ const L=EQ.esfuerzo||[],act=L.filter(x=>x.intentos>0);if(!L.length)return;$('#segAgg').hidden=false;
+ b.innerHTML=`<h2 class="h2 l">El semestre en cifras</h2><div class="kpis"><div class="kp"><b>${act.length}</b><span>estudiantes con intentos</span><em>de ${L.length} inscritos</em></div><div class="kp"><b>${L.reduce((a,x)=>a+x.intentos,0)}</b><span>intentos en total</span></div><div class="kp"><b>${f2(mean(act.map(x=>x.prom)))}</b><span>nota media de los intentos</span></div><div class="kp"><b>${esc(fF(EQ.generado)[0])}</b><span>última corrida</span><em>${esc(fF(EQ.generado)[1])}</em></div></div>`}
 
 /* Caras ilustradas de los agentes (SVG). Se comparte con app.js. */
 function cara(a,id){
@@ -289,13 +360,13 @@ const AG_CARAS={
   cuello:'<path d="M62 120l18 14 18-14" stroke="#00857D" stroke-width="5" fill="none" stroke-linejoin="round"/>',
   pelo2:'<path d="M46 72c-2-26 14-40 36-40 20 0 34 12 33 36-6-10-16-16-30-17 4 4 5 8 4 11-12-8-28-8-43 10Z" fill="#2B1D16"/>',
   frente:'<g fill="none" stroke="#0E2A47" stroke-width="2.6"><circle cx="68" cy="78" r="10"/><circle cx="92" cy="78" r="10"/><path d="M78 78h4M58 76l-10-3M102 76l10-3"/></g>'},
- simon:{n:'Simón Plex',piel:'#F2C8A2',sombra:'#D9A57C',pelo:'#1E1A1D',fondo:'#00A79D',ropa:'#0E2A47',
+ maximus:{n:'Maximus',piel:'#F2C8A2',sombra:'#D9A57C',pelo:'#1E1A1D',fondo:'#00A79D',ropa:'#0E2A47',
   deco:'<path d="M18 120l26-30 22 18 28-40 22 26 30-22" stroke="#ffffff55" stroke-width="2.5" fill="none"/><circle cx="66" cy="108" r="3" fill="#ffffff80"/><circle cx="94" cy="68" r="3" fill="#ffffff80"/>',
   cuello:'<path d="M66 121l14 10 14-10" stroke="#fff" stroke-width="4" fill="none"/>',
   pelo2:'<g fill="#1E1A1D"><circle cx="54" cy="56" r="11"/><circle cx="64" cy="44" r="12"/><circle cx="80" cy="40" r="13"/><circle cx="96" cy="44" r="12"/><circle cx="106" cy="56" r="11"/><circle cx="110" cy="68" r="7"/><circle cx="50" cy="68" r="7"/></g><path d="M48 84c2 22 14 34 32 34s30-12 32-34c-4 10-10 15-14 15-6-6-30-6-36 0-4 0-10-5-14-15Z" fill="#1E1A1D"/>',
   boca:'<path d="M71 99q9 7 18 0" stroke="#F2C8A2" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
   frente:'<path d="M42 82c-4-34 14-54 38-54s42 20 38 54" stroke="#F2A900" stroke-width="5" fill="none"/><rect x="36" y="74" width="12" height="18" rx="5" fill="#F2A900"/><path d="M42 92q4 14 20 12" stroke="#F2A900" stroke-width="3" fill="none"/><circle cx="64" cy="104" r="3.5" fill="#F2A900"/>'},
- dualberto:{n:'Dualberto',piel:'#D99A6C',sombra:'#BC7D50',pelo:'#C9CDD2',fondo:'#F2A900',ropa:'#16395E',
+ factibilius:{n:'Factibilius',piel:'#D99A6C',sombra:'#BC7D50',pelo:'#C9CDD2',fondo:'#F2A900',ropa:'#16395E',
   deco:'<text x="22" y="46" font-family="Georgia,serif" font-size="30" fill="#ffffff70">?</text><text x="122" y="132" font-family="Georgia,serif" font-size="22" fill="#ffffff70">?</text>',
   cuello:'<path d="M60 120l20 16 20-16v40H60Z" fill="#fff"/><path d="M68 128l12 6 12-6-3 12-9-4-9 4Z" fill="#D95D4A"/><circle cx="80" cy="134" r="3" fill="#B6463A"/>',
   pelo2:'<path d="M47 82c-4-14-2-26 6-30 0 10 2 16 4 20-4 2-7 6-10 10ZM113 82c4-14 2-26-6-30 0 10-2 16-4 20 4 2 7 6 10 10Z" fill="#C9CDD2"/><path d="M58 47q22-14 44 0" stroke="#E7B288" stroke-width="3" fill="none" opacity=".7"/>',
@@ -309,8 +380,8 @@ const AG_CARAS={
   pelo2:'<path d="M46 76c-2-26 14-42 34-42s36 16 34 42c-8-14-20-22-34-24-8 10-20 18-34 24Z" fill="#2A1810"/>',
   frente:'<circle cx="47" cy="92" r="3.6" fill="#F2A900"/><circle cx="113" cy="92" r="3.6" fill="#F2A900"/><path d="M60 67q7-4 13 0M86 67q7-4 13 0" stroke="#2A1810" stroke-width="3" fill="none" stroke-linecap="round"/>',
   cejas:' '},
- ana:{n:'Ana Lisis',piel:'#EDB991',sombra:'#CF9A70',pelo:'#5A2E1F',fondo:'#D9705E',ropa:'#0E2A47',
-  deco:'<g fill="#ffffff59"><rect x="110" y="24" width="44" height="6" rx="3"/><rect x="116" y="34" width="32" height="6" rx="3"/><rect x="121" y="44" width="22" height="6" rx="3"/><rect x="126" y="54" width="12" height="6" rx="3"/></g><path d="M132 18v46" stroke="#ffffffa6" stroke-width="2"/><text x="127" y="104" font-family="Georgia,serif" font-size="24" fill="#ffffff80">Δ</text>',
+ dina:{n:'Dina Mica',piel:'#EDB991',sombra:'#CF9A70',pelo:'#5A2E1F',fondo:'#D9705E',ropa:'#0E2A47',
+  deco:'<g fill="#ffffff4d" stroke="#ffffff8c" stroke-width="1.6"><rect x="106" y="58" width="14" height="14" rx="3"/><rect x="120" y="44" width="14" height="14" rx="3"/><rect x="134" y="30" width="14" height="14" rx="3"/><rect x="148" y="16" width="14" height="14" rx="3"/></g><path d="M113 58v-7h7M127 44v-7h7M141 30v-7h7" stroke="#ffffffb3" stroke-width="1.6" fill="none"/>',
   cuello:'<path d="M64 121l16 12 16-12" stroke="#00A79D" stroke-width="4" fill="none" stroke-linejoin="round"/>',
   atras:'<path d="M38 82c0-30 18-50 42-50s42 20 42 50v24c0 8-6 12-12 12H50c-6 0-12-4-12-12Z" fill="#5A2E1F"/>',
   pelo2:'<path d="M44 88C40 54 56 34 80 34s40 20 36 54c-3-12-6-20-10-26-10 2-42 2-52 0-4 6-7 14-10 26Z" fill="#5A2E1F"/><path d="M40 74c4-3 10-3 14 1v35c-5 3-11 2-14-2ZM120 74c-4-3-10-3-14 1v35c5 3 11 2 14-2Z" fill="#5A2E1F"/><path d="M66 42q14-6 30 0" stroke="#7A4430" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>',
@@ -319,28 +390,24 @@ const AG_CARAS={
 const AGR=[['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>','Nada visible sin una persona','Notas, comentarios y cuestionarios quedan ocultos hasta que alguien del equipo los revisa y los publica. La única excepción es la devolución de los preparciales, que Julián publica en el buzón.'],
  ['<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>','Las rúbricas del curso','Califican con los mismos criterios del equipo docente, y cada comentario dice en qué criterio se perdieron los puntos.'],
  ['<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>','Datos protegidos','Este sitio solo muestra promedios. Lo individual se abre con el código y la clave de cada estudiante, o con la clave del equipo.'],
- ['<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l4.5-6"/><path d="M3 18h18"/>','Cuentan sus tokens','Cada corrida queda registrada con los tokens estimados que gastó, y Ana Lisis los suma en el resumen de cada lunes.'],
- ['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="m15 17 2 2 4-4"/>','El equipo tiene la última palabra','Cualquier nota se puede revisar y corregir, antes y después de publicarla.']];
+ ['<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l4.5-6"/><path d="M3 18h18"/>','Cuentan sus tokens','Cada corrida queda registrada con los tokens estimados que gastó, y Dina Mica los suma en el resumen de cada lunes.'],
+ ['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="m15 17 2 2 4-4"/>','El equipo tiene la última palabra','Cualquier nota se puede revisar y corregir, antes y después de publicarla.'],
+ ['<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.2 18.2 1.8 1.8"/>','Primero, en ensayo','Antes de escribir en Bloque Neón pueden correr en modo ensayo: leen y califican todo sin escribir nada, para revisar el resultado con calma.']];
 const GH='https://github.com/asanchezc234/modelado-optimizacion/tree/main/';
 function carpeta(a){const c=a.carpeta;const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
  return c?`<div class="agf"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>${esc(c.desc||'Instrucciones, horario y scripts del agente.')}</small></div><div class="agfa"><a class="btn line sm" href="${GH}${c.ver}" target="_blank" rel="noopener">Abrir carpeta</a><a class="btn sm" href="${c.zip}" download>Descargar (.zip)</a></div></div>`:`<div class="agf off"><span class="agfi">${ico}</span><div><b>Carpeta de ${esc(a.n)}</b><small>En preparación: aquí vas a poder abrir sus instrucciones y descargar su carpeta.</small></div></div>`}
 function agentes(){const G=O.AGENTES||[];
  $('#agFaces').innerHTML=G.map((a,i)=>`<span class="af af${i}">${cara(AG_CARAS[a.k],'h'+i)}<b>${esc(a.n)}</b></span>`).join('');
  $('#agList').innerHTML=G.map((a,i)=>`<article class="agc" id="ag-${a.k}"><div class="agv">${cara(AG_CARAS[a.k],'l'+i)}</div><div class="agb"><span class="ags ${a.est}">${esc(a.estT)}</span><h2>${esc(a.n)}</h2><p class="agrl">${esc(a.rol)}</p><p class="agn">${esc(a.nom)}</p><dl><div><dt>Cuándo</dt><dd>${esc(a.cuando)}</dd></div><div><dt>Qué lee</dt><dd>${esc(a.lee)}</dd></div><div><dt>Qué deja</dt><dd>${esc(a.deja)}</dd></div><div><dt>Tokens</dt><dd>${esc(a.tok||'Cuenta los tokens que gasta en cada corrida.')}</dd></div></dl><p class="agd">${esc(a.det)}</p>${carpeta(a)}</div></article>`).join('');
- $('#agRules').innerHTML=AGR.map(([ic,t,d])=>`<div><i>${icS(ic)}</i><h3>${t}</h3><p>${d}</p></div>`).join('')}
-async function equipo(){
- const lk=[['#seguimiento','Seguimiento de estudiantes','Intentos de preparciales y cuestionarios personalizados por estudiante.','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
-  ['#tablero','Tablero del semestre','Promedios por semana y por sección, con la vista del equipo.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
-  ['#agentes','Agentes del curso','Qué hace cada agente y en qué estado está.','<circle cx="12" cy="9" r="5"/><path d="M5 21c.8-3.6 3.6-6 7-6s6.2 2.4 7 6"/><path d="M10 9h.01M14 9h.01"/>'],
-  ['https://bloqueneon.uniandes.edu.co/','Bloque Neón','Libro de calificaciones, buzones y cuestionarios del curso.','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',1]];
- if(ses&&ses.rol==='admin')lk.splice(3,0,['#configurar','Claves del equipo','Agregar un integrante o cambiar la clave de acceso.','<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>']);
- $('#eqLinks').classList.toggle('five',lk.length>4);$('#eqLinks').innerHTML=lk.map(([h,t,d,ic,ext])=>`<a class="eql" href="${h}"${ext?' target="_blank" rel="noopener"':''}><i>${icS(ic)}</i><b>${t}</b><span>${d}</span></a>`).join('');
- $('#eqAg').innerHTML=(O.AGENTES||[]).map((a,i)=>`<a class="eqm" href="#agentes"><span class="fc">${cara(AG_CARAS[a.k],'e'+i)}</span><span class="tx"><b>${esc(a.n)}</b><small>${esc(a.rol)}</small></span><span class="ags ${a.est}">${esc(a.estT)}</span></a>`).join('');
- const pe=$('#eqPend');pe.innerHTML='<p class="note">Cargando…</p>';let Q=[];
- try{if(!EQ&&profKey){const env=await getJSON('data/equipo.json');if(env&&env.ct)EQ=await abrirSobre(env)}Q=(EQ&&EQ.cuestionarios)||[]}catch(e){}
- const pd=Q.filter(x=>!x.visible);
- pe.innerHTML=pd.length?`<ul class="eqp">${pd.map(x=>`<li><b>${esc(x.actividad)} · ${esc(x.seccion)}</b><span>Cuestionarios personalizados: ${esc(x.estudiante)}. ${esc(x.estado)}. Se activan en Cuestionarios de Bloque Neón cuando el equipo decida abrirlos.</span></li>`).join('')}</ul>`:'<p class="note">No hay nada pendiente por publicar.</p>'}
-
+ $('#agRules').innerHTML=AGR.map(([ic,t,d],i)=>`<div class="rq"><span class="rqn">${String(i+1).padStart(2,'0')}</span><i>${icS(ic)}</i><h3>${t}</h3><p>${d}</p></div>`).join('');bitacora()}
+/* ---------- Bitácora de los agentes (data/agentes.json, o el ejemplo) ---------- */
+const fHora=x=>{const f=fF(x);return f[0]+(f[1]?', '+f[1].replace(/^a las /,''):'')};
+const fTok=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M':n>=1e3?Math.round(n/1e3)+' mil':String(n);
+function bitacora(){const J=AGJ||O.AGENTES_EJ,G=O.AGENTES||[];if(!J||!$('#bitT'))return;const L=G.map(a=>({a,r:(J.agentes||[]).find(x=>x.clave===a.k)||{}}));
+ const mx=Math.max(1,...L.map(x=>x.r.tokens_semana||0)),sum=k=>L.reduce((t,x)=>t+(+x.r[k]||0),0),ns=L.map(x=>x.r.nota).filter(v=>v!=null);
+ $('#bitM').textContent=AGJ?('Actualizada '+(J.actualizado?'el '+fHora(J.actualizado):'')+' por Holgura.'):'Datos de ejemplo: Holgura la llena cada noche cuando empiece a correr.';
+ const st=e=>e==='ok'?['ok','Sin errores']:e==='con errores'?['err','Con errores']:['off','Sin correr'];
+ $('#bitT').innerHTML=`<thead><tr><th>Agente</th><th>Última corrida</th><th>Estado</th><th class="num">Corridas</th><th class="num">Procesados</th><th>Tokens de la semana</th><th class="num">Nota</th></tr></thead><tbody>${L.map(({a,r},i)=>{const[c,t]=st(r.estado);return`<tr><td><span class="btw"><span class="bta">${cara(AG_CARAS[a.k],'b'+i)}</span><b>${esc(a.n)}</b></span></td><td>${r.ultima?esc(fHora(r.ultima)):'—'}</td><td><span class="bts ${c}"><i></i>${t}</span>${r.ensayo?'<small class="bte">modo ensayo</small>':''}</td><td class="num">${r.corridas_semana??'—'}</td><td class="num">${r.procesados_semana??'—'}</td><td><span class="btk"><i style="width:${(100*(r.tokens_semana||0)/mx).toFixed(1)}%"></i></span><span class="btn2">${r.tokens_semana!=null?fTok(r.tokens_semana):'—'}</span></td><td class="num"><b class="btg">${r.nota!=null?n1(r.nota.toFixed(1)):'—'}</b></td></tr>`}).join('')}</tbody><tfoot><tr><td><b>Total de la semana</b></td><td></td><td></td><td class="num">${sum('corridas_semana')}</td><td class="num">${sum('procesados_semana')}</td><td><span class="btn2">${fTok(sum('tokens_semana'))}</span></td><td class="num">${ns.length?n1((ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(1)):'—'}</td></tr></tfoot>`}
 /* ---------- Calendario ---------- */
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const dP=t=>{const[a,m,d]=t.split('-').map(Number);return new Date(a,m-1,d)},dAdd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dK=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
@@ -363,54 +430,72 @@ function ics(){const F=O.FECHAS||[],st=new Date().toISOString().replace(/[-:]/g,
  F.forEach(([a,b,t,k,d],i)=>{const A=dP(a),B=dAdd(b?dP(b):A,1);L.push('BEGIN:VEVENT',`UID:iind2501-${O.CAL.sem}-${i}@modelado-optimizacion`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${dK(A)}`,`DTEND;VALUE=DATE:${dK(B)}`,`SUMMARY:IIND2501 · ${t}`,`DESCRIPTION:${d.replace(/[,;]/g,m=>'\\'+m)}`,'END:VEVENT')});
  L.push('END:VCALENDAR');const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=`calendario-IIND2501-${O.CAL.sem}.ics`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('Descargando las fechas')}
 
-/* ---------- Elegir rol ---------- */
-let pickRol='';
-function pick(r){pickRol=r;const R=$('#rols');R.dataset.sel=r;$$('.rol').forEach(c=>{const on=c.dataset.rol===r;c.classList.toggle('on',on);c.querySelector('.rbtn').hidden=on});
- $('#fEst').hidden=r!=='est';const fp=$('#fProf');
- if(r==='prof'||r==='admin'){$(`.rol[data-rol="${r}"] .rslot`).appendChild(fp);fp.hidden=false;$('#noKey').hidden=!!LLAVE;$('#pErr').textContent='';setTimeout(()=>$('#pUser').focus(),60)}else{fp.hidden=true;$('#rols').after(fp)}
- if(r==='est')setTimeout(()=>$('#eCod').focus(),60)}
+/* ---------- Ingreso: una sola tarjeta con selector de rol ---------- */
+const GNOTE={est:'No necesitas clave: con tu código el equipo acompaña tu preparación.',prof:'Profesores, asistentes y monitores: tu usuario y la clave del equipo.',admin:'Para quien administra las claves del sitio: tu usuario y tu clave.'};
+function setRol(r){const sel=$('#gRol');if(r)sel.value=r;r=sel.value;const e=r==='est',id=$('#gId');
+ $('#gIdL').textContent=e?'Código de estudiante':'Usuario';id.setAttribute('autocomplete',e?'off':'username');id.inputMode=e?'numeric':'text';id.placeholder=e?'Por ejemplo, 202600000':'';
+ $('#gNameW').hidden=!e;$('#gKeyW').hidden=e;$('#gNote').textContent=GNOTE[r];$('#gErr').textContent='';$('#noKey').hidden=e||!llaveLista||!!LLAVE}
+
+/* ---------- Claves del equipo (administrador) ---------- */
+let KDRAFT=null,kSel=null,kDirty=false;
+const ICO_K='<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>';
+function kList(){if(!KDRAFT&&LLAVE)KDRAFT={...LLAVE,usuarios:[...LLAVE.usuarios]};
+ const us=KDRAFT?KDRAFT.usuarios:[],adm=O.ADMINS||[],me=ses&&ses.u;
+ $('#kMeta').textContent=!us.length?'Aún no hay nadie. Crea el primer usuario del equipo.':(us.length===1?'Una persona puede':us.length+' personas pueden')+' entrar como equipo docente.'+(kDirty?' Tienes cambios sin publicar.':'');
+ $('#kUsers').innerHTML=us.map(x=>`<li${kSel===x.u?' class="on"':''}><span class="kav">${ICO_U}</span><span class="kn"><b>${esc(x.u)}</b><small>${adm.includes(x.u)?'Administrador':'Equipo docente'}${x.u===me?' · eres tú':''}</small></span><span class="ka"><button type="button" class="kb" data-kpw="${esc(x.u)}">Cambiar clave</button>${x.u===me||us.length<2?'':`<button type="button" class="kb dz" data-kdel="${esc(x.u)}">Quitar</button>`}</span></li>`).join('');
+ $('#kAdd').hidden=!KDRAFT}
+function kForm(u){kSel=u||null;const add=!kSel;
+ $('#kFT').textContent=add?(KDRAFT?'Agregar integrante':'Crear el primer usuario'):'Cambiar la clave de '+kSel;
+ $('#cU').value=add?'':kSel;$('#cU').readOnly=!add;
+ $('#cMode').textContent=add?'Escribe su usuario (su código o su login Uniandes) y una clave inicial de al menos 8 caracteres. Compártele la clave en persona, nunca por el chat del curso.':'Escribe la nueva clave dos veces. La anterior deja de servir cuando se publique el cambio.';
+ $('#fCfg').hidden=false;$('#cOut').hidden=true;$('#cErr').textContent='';$('#c1').value=$('#c2').value='';
+ $$('#kUsers li').forEach(li=>li.classList.toggle('on',li.querySelector('[data-kpw]').dataset.kpw===kSel))}
+function kOut(msg){kDirty=true;kList();$('#cJson').textContent=JSON.stringify(KDRAFT);$('#kMsg').textContent=msg;$('#fCfg').hidden=true;$('#cOut').hidden=false}
+function claves(){kList();kForm(null)}
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','objetivo','integrantes','reglamento','calendario','agentes','configurar','tablero','preparciales','banco','resultados','seguimiento','equipo'];
+const VIEWS=['inicio','ingresar','objetivo','integrantes','reglamento','calendario','agentes','configurar','tablero','preparciales','banco','resultados','seguimiento'];
 let pending=null;
-function route(){let v=(location.hash||'#inicio').slice(1),toEntrar=false;
- if(v==='ingresar'||v==='entrar'){v='inicio';toEntrar=true}
+const lock=sec=>sec.hasAttribute('data-auth')||sec.hasAttribute('data-team')||sec.hasAttribute('data-prof');
+function route(){let v=(location.hash||'#inicio').slice(1);
+ if(v==='entrar'||v==='equipo')v=v==='entrar'?'ingresar':'inicio';
  if(!VIEWS.includes(v))v='inicio';
  let sec=document.getElementById('v-'+v);
- if(!ses&&(sec.hasAttribute('data-auth')||sec.hasAttribute('data-team')||sec.hasAttribute('data-prof'))){pending=v;v='inicio';toEntrar=true}
+ if(v==='ingresar'&&ses)v='inicio';
+ else if(!ses&&lock(sec)){pending=v;v='ingresar'}
  else if(ses&&!isTeam()&&(sec.hasAttribute('data-team')||sec.hasAttribute('data-prof'))){toast('Esa sección es solo para el equipo docente');v='inicio'}
- else if(sec.hasAttribute('data-prof')&&!profKey){ses=null;store.del('opti.ses');setWho();pending=v;v='inicio';toEntrar=true}
- if(v==='configurar'&&!(llaveLista&&!LLAVE)&&!(PKRAW&&ses&&ses.rol==='admin')){if(!ses){pending='configurar';toEntrar=true}else toast('Las claves del sitio son solo para el administrador');v='inicio'}
+ else if(ses&&isTeam()&&sec.hasAttribute('data-est')){toast('Esa sección es para los estudiantes');v='inicio'}
+ else if(sec.hasAttribute('data-prof')&&!profKey){ses=null;store.del('opti.ses');setWho();pending=v;v='ingresar'}
+ if(v==='configurar'&&!(llaveLista&&!LLAVE)&&!(PKRAW&&ses&&ses.rol==='admin')){if(!ses){pending='configurar';v='ingresar'}else{toast('Las claves del equipo son solo para el administrador');v='inicio'}}
  sec=document.getElementById('v-'+v);
- $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);markNav();
+ $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);markNav();document.body.classList.toggle('on-gate',v==='ingresar');
  $('#menu').classList.remove('open');$('#burg').setAttribute('aria-expanded','false');grpClose();
- $('#rolMsg').textContent=pending?'Para ver esa sección, primero elige cómo entrar.':'Elige tu rol y te mostramos lo que necesitas.';
- if(toEntrar&&!ses){if(pending==='seguimiento'||pending==='equipo'||pending==='tablero'||pending==='agentes')pick('prof');else if(pending==='configurar')pick('admin');requestAnimationFrame(()=>$('#entrar').scrollIntoView({behavior:'auto',block:'start'}))}else window.scrollTo(0,0);
- if(v==='configurar'){$('#fCfg').hidden=false;$('#cOut').hidden=true;$('#cMode').textContent=PKRAW?'Agrega un integrante del equipo o cambia tu clave. Al terminar, el bloque reemplaza a data/llave.json.':'Crea el primer usuario del equipo.'}
- if(v==='tablero')tablero();if(v==='resultados'){myLog();calcOut()}if(v==='seguimiento')seguimiento();if(v==='equipo')equipo();if(v==='calendario')calendario();reveal();
- if(!toEntrar&&location.hash.slice(1)!==v&&history.replaceState)history.replaceState(null,'','#'+v);
+ if(v==='ingresar'){$('#gateKick').textContent=pending?'Ingresa para ver esta sección':'Ingreso';setRol(pending==='seguimiento'||pending==='tablero'||pending==='agentes'?'prof':pending==='configurar'?'admin':'');if(matchMedia('(min-width:861px)').matches)setTimeout(()=>$('#gId').focus({preventScroll:true}),80)}
+ window.scrollTo(0,0);
+ if(v==='configurar')claves();
+ if(v==='tablero')tablero();if(v==='resultados')calcOut();if(v==='preparciales')myLog();if(v==='seguimiento')seguimiento();if(v==='calendario')calendario();if(v==='inicio')home();reveal();
+ if(location.hash.slice(1)!==v&&history.replaceState)history.replaceState(null,'','#'+v);
  if(ses&&ses.rol==='est'&&sec.hasAttribute('data-auth'))logEv('ver',v)}
-function after(){setWho();pick('');const go=pending||(isTeam()?'equipo':'inicio');pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
+function after(){setWho();const go=pending||'inicio';pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
 
 /* ---------- Eventos ---------- */
 $('#burg').addEventListener('click',()=>{const o=$('#menu').classList.toggle('open');$('#burg').setAttribute('aria-expanded',o)});
 function grpClose(){$$('.grp').forEach(x=>{x.classList.remove('open');x.querySelector('.gb').setAttribute('aria-expanded','false')})}
 document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b){const g=b.parentElement,o=!g.classList.contains('open');grpClose();g.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return}if(!e.target.closest('.grp'))grpClose();
- const pk=e.target.closest('[data-pick]');if(pk){pick(pk.dataset.pick);if(!pk.dataset.pick)$('#entrar').scrollIntoView({block:'start'})}});
+ const rs=e.target.closest('[data-rolsel]');if(rs)setTimeout(()=>setRol(rs.dataset.rolsel),0)});
+$('#gRol').addEventListener('change',()=>{setRol();$('#gId').focus()});
 $('#calIcs').addEventListener('click',ics);document.addEventListener('keydown',e=>{if(e.key==='Escape')grpClose()});
 $('#v-reglamento').addEventListener('click',e=>{const ev=e.target.closest('[data-ev]');if(ev){const i=+ev.dataset.ev;evSel=evSel===i?-1:i;pie();return}
- const tl=e.target.closest('[data-tl]');if(tl){tlSel=+tl.dataset.tl;linea();return}
- const rt=e.target.closest('[data-rt]');if(rt){rtSel=+rt.dataset.rt;rtab();return}
  const h=e.target.closest('[data-hot]');if(h){const k=+h.dataset.hot;if(!hot.includes(k))hot.push(k);rtab();return}
  if(e.target.closest('#dGo')){sorteo();return}
- const a=e.target.closest('[data-ia]');if(a){iaA=a.dataset.ia==='1';iaR[iaI]=iaA===O.IAQ[iaI][1];ia();return}
- if(e.target.closest('#iaN')){iaI++;iaA=null;ia();return}
- if(e.target.closest('#iaRe')){iaI=0;iaR=[];iaA=null;ia()}});
+ const a=e.target.closest('[data-ias]');if(a){iaS=+a.dataset.ias;ia()}});
+$('#v-calendario').addEventListener('click',e=>{const tl=e.target.closest('[data-tl]');if(tl){tlSel=+tl.dataset.tl;linea()}});
 $('#v-reglamento').addEventListener('input',e=>{if(e.target.id==='late')late()});
-$('#rtabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;rtSel=(rtSel+(e.key==='ArrowRight'?1:-1)+RT.length)%RT.length;rtab();$(`[data-rt="${rtSel}"]`).focus()});
 $('#calcF').addEventListener('input',calcOut);
 $('#calcF').addEventListener('click',e=>{if(e.target.id==='calcClr'){$$('#calcF [data-ci]').forEach(el=>el.value='');calcOut()}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t)openP(t.dataset.try);
+const goTema=i=>{$('#fTema').value=i;$('#fPar').value='';$('#fQ').value='';banco();location.hash='#banco'};
+$('#mapG').addEventListener('keydown',e=>{const n=e.target.closest('[data-mt]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goTema(n.dataset.mt)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t)openP(t.dataset.try);const mt=e.target.closest('[data-mt]');if(mt)goTema(mt.dataset.mt);
  const p=e.target.closest('[data-prep]');if(p){prep=+p.dataset.prep;prepR()}
  const sm=e.target.closest('[data-sem]');if(sm){sem=sm.dataset.sem;team()}
  const go=e.target.closest('[data-go]');if(go){e.preventDefault();document.getElementById(go.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
@@ -419,35 +504,65 @@ $('#act').addEventListener('change',e=>{A=+e.target.value;heat();act();drawTrend
 $('#fTema').innerHTML='<option value="">Todos</option>'+TEMAS.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
 ['#fTema','#fPar'].forEach(s=>$(s).addEventListener('change',banco));$('#fQ').addEventListener('input',banco);
 $('#teamWrap').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(c)openPerfil(+c.dataset.pi)});$('#pdX').addEventListener('click',closePerfil);$('#pDlg').addEventListener('click',e=>{if(e.target.id==='pDlg')closePerfil()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePerfil()});
+$('#dlgDone').addEventListener('click',()=>{if(!curP)return;let H=hecho();const on=H.includes(curP.id);H=on?H.filter(x=>x!==curP.id):[...H,curP.id];store.set('opti.hecho',H);logEv(on?'desmarcar':'resolvi',curP.id);dDone();toast(on?'Quitaste la marca':'¡Bien! Se encendió en tu mapa');if(!$('#v-banco').hidden)banco();if(!$('#v-preparciales').hidden)prepR();if(!$('#v-inicio').hidden)mapa()});
 $('#dlgX').addEventListener('click',closeP);$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeP()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
-$('#fEst').addEventListener('submit',e=>{e.preventDefault();const c=$('#eCod').value.trim();if(!/^\d{6,12}$/.test(c)){$('#eErr').textContent='Escribe tu código de estudiante (solo números).';return}
- ses={rol:'est',codigo:c,nombre:$('#eName').value.trim().slice(0,40)};store.set('opti.ses',ses);logEv('ingreso','');toast('Bienvenido');after()});
-$('#fProf').addEventListener('submit',async e=>{e.preventDefault();const er=$('#pErr'),bt=$('#fProf button[type=submit]')||$('#fProf .btn');
- if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){er.textContent='Abriendo la versión segura de la página…';location.replace('https://'+location.host+location.pathname+'#entrar');return}
+$('#fIn').addEventListener('submit',async e=>{e.preventDefault();const rol=$('#gRol').value,er=$('#gErr'),bt=$('#fIn button[type=submit]');
+ if(rol==='est'){const c=$('#gId').value.trim();if(!/^\d{6,12}$/.test(c)){er.textContent='Escribe tu código de estudiante (solo números).';return}
+  ses={rol:'est',codigo:c,nombre:$('#gName').value.trim().slice(0,40)};store.set('opti.ses',ses);$('#rCod').value=c;$('#gId').value='';er.textContent='';logEv('ingreso','');toast('Bienvenido');after();return}
+ if(!$('#gId').value.trim()||!$('#gKey').value){er.textContent='Escribe tu usuario y tu clave.';return}
+ if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){er.textContent='Abriendo la versión segura de la página…';location.replace('https://'+location.host+location.pathname+'#ingresar');return}
  if(!LLAVE){er.textContent='Cargando la llave del equipo…';LLAVE=await cargarLlave();if(!LLAVE){er.textContent='No se pudo cargar la llave del equipo. Recarga la página.';return}}
- er.textContent='Verificando…';if(bt)bt.disabled=true;
- const u=normTxt($('#pUser').value),pw=$('#pKey').value,cands=[...new Set([pw,pw.trim(),normTxt(pw)])].filter(Boolean);
+ er.textContent='Verificando…';bt.disabled=true;
+ const u=normTxt($('#gId').value),pw=$('#gKey').value,cands=[...new Set([pw,pw.trim(),normTxt(pw)])].filter(Boolean);
  const users=[...LLAVE.usuarios].sort((a,b)=>(b.u===u)-(a.u===u));let ok=null,uOk=null,soloImport=false,otro='';
  for(const ent of users){for(const c of cands){try{ok=await abrirLlave(ent.u,c);uOk=ent.u;break}catch(x){if(x&&x.claveOk){soloImport=true;uOk=ent.u;break}if(x&&x.name&&x.name!=='OperationError')otro=x.name}}if(ok||soloImport)break}
- if(bt)bt.disabled=false;
- if((ok||soloImport)&&pickRol==='admin'&&!(O.ADMINS||[]).includes(uOk)){er.textContent='Este usuario es del equipo docente, pero no es administrador del sitio. Entra como equipo docente.';profKey=null;PKRAW=null;return}
- if(ok||soloImport){profKey=ok;const rl=pickRol==='admin'?'admin':'prof';ses={rol:rl,u:uOk};store.set('opti.ses',{rol:rl});$('#pKey').value='';er.textContent='';toast(soloImport?'Bienvenido, equipo (este navegador no abre el seguimiento cifrado)':'Bienvenido, equipo');after();return}
- er.textContent=otro?('Este navegador no pudo verificar la clave ('+otro+'). Prueba con Chrome actualizado.'):'Clave incorrecta. Usa «Mostrar» para revisar lo que escribiste.'});
-$('#pShow')&&$('#pShow').addEventListener('click',()=>{const k=$('#pKey'),v=k.type==='password';k.type=v?'text':'password';$('#pShow').textContent=v?'Ocultar':'Mostrar';$('#pShow').setAttribute('aria-pressed',v)});
-$('#fCfg').addEventListener('submit',async e=>{e.preventDefault();const u=$('#cU').value.trim(),a=$('#c1').value,b=$('#c2').value,er=$('#cErr');if(!u){er.textContent='Escribe el usuario.';return}if(a.length<8){er.textContent='Usa al menos 8 caracteres.';return}if(a!==b){er.textContent='Las dos claves no coinciden.';return}
- er.textContent='Generando…';try{let j;if(PKRAW&&LLAVE){j={...LLAVE,usuarios:[...LLAVE.usuarios.filter(x=>x.u!==u),await envolver(u,a,PKRAW)]}}else j=await crearLlave(u,a);$('#cJson').textContent=JSON.stringify(j);$('#fCfg').hidden=true;$('#cOut').hidden=false;er.textContent='';$('#c1').value=$('#c2').value=''}catch(x){er.textContent='Este navegador no pudo generar la llave.'}});
+ bt.disabled=false;
+ if((ok||soloImport)&&rol==='admin'&&!(O.ADMINS||[]).includes(uOk)){er.textContent='Este usuario es del equipo docente, pero no administra el sitio. En Rol, elige «Equipo docente».';profKey=null;PKRAW=null;return}
+ if(ok||soloImport){profKey=ok;ses={rol,u:uOk};store.set('opti.ses',{rol});$('#gKey').value='';$('#gId').value='';er.textContent='';toast(soloImport?'Bienvenido, equipo (este navegador no abre el seguimiento cifrado)':'Bienvenido, equipo');after();return}
+ er.textContent=otro?('Este navegador no pudo verificar la clave ('+otro+'). Prueba con Chrome actualizado.'):'Usuario o clave incorrectos. Usa «Mostrar» para revisar lo que escribiste.'});
+$('#pShow').addEventListener('click',()=>{const k=$('#gKey'),v=k.type==='password';k.type=v?'text':'password';$('#pShow').textContent=v?'Ocultar':'Mostrar';$('#pShow').setAttribute('aria-pressed',v)});
+$('#kUsers').addEventListener('click',e=>{const pw=e.target.closest('[data-kpw]');if(pw){kForm(pw.dataset.kpw);$('#c1').focus();if(!matchMedia('(min-width:861px)').matches)$('#kFT').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const d=e.target.closest('[data-kdel]');if(d){const u=d.dataset.kdel;if(!confirm('¿Quitar a '+u+' del equipo? Dejará de poder entrar cuando se publique el cambio.'))return;KDRAFT={...KDRAFT,usuarios:KDRAFT.usuarios.filter(x=>x.u!==u)};if(kSel===u)kSel=null;kOut('Quitaste a '+u+'.')}});
+$('#kAdd').addEventListener('click',()=>{kForm(null);$('#cU').focus()});
+$('#cMore').addEventListener('click',()=>{kForm(null)});
+$('#fCfg').addEventListener('submit',async e=>{e.preventDefault();const u=normTxt($('#cU').value),a=$('#c1').value,b=$('#c2').value,er=$('#cErr');if(!u){er.textContent='Escribe el usuario.';return}if(a.length<8){er.textContent='Usa al menos 8 caracteres.';return}if(a!==b){er.textContent='Las dos claves no coinciden.';return}
+ if(!kSel&&KDRAFT&&KDRAFT.usuarios.some(x=>x.u===u)){er.textContent='Ese usuario ya tiene acceso. Usa «Cambiar clave» en la lista.';return}
+ er.textContent='Generando…';$('#cGo').disabled=true;
+ try{const nuevo=!KDRAFT;if(KDRAFT&&PKRAW){const ent=await envolver(u,a,PKRAW);KDRAFT={...KDRAFT,usuarios:[...KDRAFT.usuarios.filter(x=>x.u!==u),ent]}}else if(!KDRAFT)KDRAFT=await crearLlave(u,a);else throw 0;
+  er.textContent='';$('#c1').value=$('#c2').value='';const was=kSel;kSel=null;kOut(nuevo?'Creaste el primer usuario: '+u+'.':was?'Cambiaste la clave de '+u+'.':'Agregaste a '+u+'.')}
+ catch(x){er.textContent='Este navegador no pudo generar la llave.'}
+ $('#cGo').disabled=false});
 $('#cCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#cJson').textContent);toast('Copiado')}catch(e){toast('Selecciona el texto y cópialo')}});
+$('#cDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#cJson').textContent],{type:'application/json'}));a.download='llave.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+$('#sgF').addEventListener('submit',e=>{e.preventDefault();const q=$('#sgQ').value.trim();const u=O.VISTA_EQUIPO;if(!u)return;window.open(u+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener');$('#sgN').textContent='Abrimos la vista privada del equipo'+(q?' para buscar «'+q+'»':'')+'. Si no te abre, pídele a quien administra el sitio que te la comparta.'});
 $('#resF').addEventListener('submit',async e=>{e.preventDefault();const b=$('#resBody');b.textContent='Buscando…';try{const r=await abrirResultado($('#rCod').value,$('#rKey').value);if(r){showRes(r);logEv('resultados','')}else b.innerHTML='<div class="pan">No hay resultados con ese código y esa clave. Revisa la clave de tu hoja; si entregaste hoy, vuelve después de la corrida de las 8:00 p. m.</div>'}catch(x){b.textContent='No se pudo abrir el resultado en este navegador.'}});
 window.addEventListener('hashchange',route);
 
 /* ---------- Arranque ---------- */
 if(isTeam()){ses=null;store.del('opti.ses')} /* la clave del equipo se pide en cada visita */
 if(ses&&ses.rol==='est'&&ses.codigo)$('#rCod').value=ses.codigo;
+setRol('est');
 $('#buzon').innerHTML=how();
-home();team();reglamento();agentes();calc();prepR();banco();setWho();route();
-Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),getJSON('data/llave.json')]).then(([t,r,k])=>{
- if(t&&t.acts){T=t;A=Math.max(0,T.acts.map(a=>a.done).lastIndexOf(true));home();if(!$('#v-tablero').hidden)tablero()}
+home();team();reglamento();rumbo();agentes();calc();prepR();banco();setWho();route();
+/* Datos que Holgura actualiza: se vuelven a leer solos, sin recargar la página */
+let llaveVez=false;
+function cargarDatos(){return Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),llaveVez?Promise.resolve(null):getJSON('data/llave.json'),getJSON('data/semana.json'),getJSON('data/novedades.json'),getJSON('data/error_semana.json'),getJSON('data/agentes.json')]).then(([t,r,k,sm,nv,er,ag])=>{
+ if(sm&&sm.semana)SEMANA=sm;if(nv&&nv.items)NOVS=nv;if(er&&er.titulo)ERRS=er;if(ag&&ag.agentes)AGJ=ag;
+ if(t&&t.acts){T=t;A=Math.max(0,T.acts.map(a=>a.done).lastIndexOf(true));if(!$('#v-tablero').hidden)tablero()}
  if(r){RES=r.res||[];RES_META=r.meta||{}}
  $('#resMeta').textContent=RES_META.corrida?`Última corrida: ${RES_META.corrida} · ${RES_META.n} intentos calificados.${RES_META.demo?` Para probar: código ${RES_META.demo[0]}, clave ${RES_META.demo[1]}.`:''}`:'Aún no hay corridas.';
- if(k&&k.pub&&k.usuarios)LLAVE=k;llaveLista=true;$('#noKey').hidden=!!LLAVE;if(location.hash==='#configurar')route()});
+ if(!$('#v-inicio').hidden)home();if(!$('#v-agentes').hidden)bitacora();
+ if(!llaveVez){llaveVez=true;if(k&&k.pub&&k.usuarios)LLAVE=k;llaveLista=true;$('#noKey').hidden=!!LLAVE||$('#gRol').value==='est';if(location.hash==='#configurar')route()}})}
+cargarDatos();
+/* Versión del sitio: si se publicó una nueva, se carga sola una vez (sin forzar recarga a mano) */
+const fUpd=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/.exec(x||'');if(!m)return'';let h=+m[4];const ap=h>=12?'p. m.':'a. m.';h=h%12||12;return`${+m[3]} de ${MESL[+m[2]-1]} de ${m[1]}${m[4]?`, ${h}:${m[5]} ${ap}`:''}`};
+function nuevaVersion(v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+function verCheck(inicial){return getJSON('version.json?t='+Date.now()).then(j=>{if(!j)return;const u=fUpd(j.actualizado);if(u)$('#ftUpd').textContent='Sitio actualizado el '+u+'.';
+ if(!j.v||j.v===VER)return;const k='opti.rl.'+j.v;let ya=false;try{ya=!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}
+ if(inicial&&!ya){nuevaVersion(j.v);return}
+ if(!$('#nvb')){document.body.insertAdjacentHTML('beforeend',`<div class="nvb" id="nvb" role="status"><span>Hay una versión nueva del sitio.</span><button type="button" class="btn sm gold" id="nvbGo">Actualizar</button></div>`);$('#nvbGo').onclick=()=>nuevaVersion(j.v)}})}
+verCheck(true);
+let ultVista=Date.now();
+setInterval(()=>{if(document.visibilityState==='visible'){verCheck(false);cargarDatos()}},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ultVista>60*1000){ultVista=Date.now();verCheck(false);cargarDatos()}});
 }
