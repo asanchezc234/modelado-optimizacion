@@ -1357,3 +1357,78 @@ body:not(.r-est) [data-only="est"],body:not(.r-team) [data-only="team"],body:not
 .nvb{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:16px;background:var(--n);color:#fff;padding:10px 12px 10px 20px;border-radius:8px;box-shadow:0 14px 40px #0e2a4766;font-size:15px;animation:fu .35s ease both;max-width:calc(100% - 24px)}
 @media(max-width:620px){.iab2 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.iab2 .seg button{white-space:normal}}
 .ePct b{flex:none}
+
+/* ---------- Ronda 5: más sobrio, editorial y universitario (referencia: geosi.uniandes.edu.co) ---------- */
+:root{--r:4px;--sh1:0 1px 2px #0e2a4712,0 3px 10px #0e2a470d;--sh2:0 2px 4px #0e2a4714,0 10px 24px #0e2a471a}
+/* Rótulos en frase normal, sin mayúsculas espaciadas */
+.hero .kick,.hero .obj small,.stats span,.meta,.mc .rl,.pdG,.tlD em,.iacard .q,.gk,.need small,.ch3,.ew,.att .pzn small,.semb .seg button small,.aghero .kick,.ags,.agb dt,.rolh .kick,.obk,.fkd small,.agm,.abar span,.wl,.rms span,.rmt,.pr,.slot .sk,.sgx,.sgm small,.bit th,.menu .grp .gb{text-transform:none;letter-spacing:.005em}
+.hero .kick,.aghero .kick,.rolh .kick,.gk{font-size:15px}
+.hero .obj small{font-size:14px}
+.ch3{font-size:14.5px}
+.stats span{font-size:15px}
+.mc .rl{font-size:14px}
+@media(max-width:520px){.mc .rl{font-size:12.5px;letter-spacing:0}}
+/* Sin tarjetas que flotan al pasar el mouse; esquinas más rectas */
+.lkc:hover,.nc:hover,.ec:hover,.pp:hover,.eql:hover,.obc:hover,.att>.ac:hover{transform:none}
+.pan.tp,.agr>div,.eql,.eqm,.eqp li,.fk,.agw,.agf,.mapf,.maps,.bzq li,.iac,.sgB,.bitw,.ec,.lkc{border-radius:6px}
+
+/* Inicio · la semana en una línea */
+.band.wk5{padding:44px max(4vw,16px) 42px;text-align:center}
+.wk5t{margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:300;color:var(--n);letter-spacing:-.01em;line-height:1.2}
+.wk5s{margin:10px 0 0;font-size:clamp(17px,1.6vw,19px);color:var(--soft);font-weight:300;line-height:1.5}
+.wk5s b{font-weight:500;color:var(--td);white-space:nowrap}
+.wk5s span:not(:empty):before{content:"·";margin:0 .55em;color:#A8B4BE}
+.wk5n{margin:12px auto 0;max-width:560px}
+/* Inicio · novedades (tarjetas con foto arriba, como antes) */
+.nw.nl{cursor:default}
+.nw.nl:hover{transform:none;box-shadow:var(--sh1)}
+.nw.nl:hover .im img{transform:none}
+/* Inicio · enlaces sin círculos de íconos */
+.lkc .im:after{display:none}
+.lkc .bd{padding:20px 24px 22px}
+.lkc:hover{box-shadow:var(--sh2)}
+/* Inicio · buzón como lista simple */
+.bzq{gap:0;border-top:1px solid var(--line)}
+.bzq li{background:none;border-radius:0;padding:18px 0;border-bottom:1px solid var(--line);grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:baseline}
+.bzq li:before{display:block;width:auto;height:auto;background:none;box-shadow:none;border-radius:0;font-size:22px;font-weight:300;line-height:1;color:var(--td)}
+
+/* El objetivo · texto y fotografía, y cuatro ideas con una línea arriba */
+.ob5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.ob5.rev .ob5f{order:-1}
+.ob5k{margin:0 0 14px;font-size:15px;font-weight:500;color:var(--td)}
+.ob5t h2{margin:0;font-size:clamp(28px,3vw,40px);font-weight:300;line-height:1.18;color:var(--n);letter-spacing:-.015em}
+.ob5t p:last-child{margin:22px 0 0;font-size:17px;font-weight:300;line-height:1.7;color:var(--soft);max-width:560px}
+.ob5f{margin:0;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:var(--bg2)}
+.ob5f img{width:100%;height:100%;object-fit:cover;display:block}
+.ob5l{list-style:none;margin:clamp(44px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.ob5l li{border-top:2px solid var(--t);padding-top:18px}
+.ob5l h3{margin:0 0 8px;font-size:18px;font-weight:500;color:var(--n);line-height:1.3}
+.ob5l p{margin:0;font-size:15.5px;font-weight:300;line-height:1.6;color:var(--soft)}
+@media(max-width:1000px){.ob5l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.ob5{grid-template-columns:minmax(0,1fr)}.ob5.rev .ob5f{order:0}.ob5l{grid-template-columns:minmax(0,1fr);gap:26px}}
+
+/* Reglamento · IA: columnas planas con una franja de color arriba */
+.iac{box-shadow:none;border-top:4px solid var(--t)}
+.iac.no{border-top-color:var(--lo)}
+.iac h3 i{display:none}
+.iac li:before{width:6px;height:6px;border-radius:0;top:1.4em}
+/* Reglamento · Atención y comunicación: foto, texto y una lista con líneas */
+.at5{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,64px);align-items:start;text-align:left}
+.at5f{margin:0 0 22px;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:var(--bg2)}
+.at5f img{width:100%;height:100%;object-fit:cover;display:block}
+.at5h h3{margin:0 0 8px;font-size:21px;font-weight:500;color:var(--n)}
+.at5h p{margin:0 0 18px;font-size:16px;font-weight:300;line-height:1.65;color:var(--soft)}
+.at5h p.note{margin:0;font-size:14.5px}
+.at5l{margin:0;border-top:1px solid var(--line)}
+.at5l>div{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.at5l dt{font-weight:500;color:var(--n);font-size:16.5px;line-height:1.5}
+.at5l dd{margin:0;font-size:16px;font-weight:300;line-height:1.65;color:var(--ink)}
+.at5l dd b{display:block;font-weight:500;color:var(--td);margin-bottom:2px}
+.at5l dd a{font-weight:500;white-space:nowrap}
+@media(max-width:860px){.at5{grid-template-columns:minmax(0,1fr)}.at5l>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* Preparciales · tus resultados con el código de la sesión */
+.tools .rsr{display:flex;flex-direction:row;align-items:center;gap:9px;flex:1 1 100%;font-size:14.5px;font-weight:400;color:var(--soft);cursor:pointer}
+.rsr input{width:18px;height:18px;min-height:0;accent-color:var(--t);margin:0;flex:none}
+.rsh{margin:0 0 22px;font-size:15.5px;color:var(--soft);text-align:center}
+.lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;font-weight:500;color:var(--td);text-decoration:underline;text-underline-offset:3px;cursor:pointer}

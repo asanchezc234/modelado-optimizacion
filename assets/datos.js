@@ -161,12 +161,13 @@ const EN_QUE_VAMOS={fecha:'2026-12-11',items:[
  ['prep','Sitio y resumen automáticos','Holgura escribe la semana, las novedades y la bitácora; Dina Mica, el resumen de cada lunes. Falta conectarlos a la cuenta y al correo del curso.']]};
 /* Buzón anónimo: enlace al formulario sin nombres (encuesta anónima de Bloque Neón o Microsoft Forms). Vacío = aún no está creado. */
 const BUZON_ANON='';
-/* Novedades de respaldo: se usan solo si no existe data/novedades.json (lo escribe Holgura cada noche). */
+/* Novedades de respaldo: se usan solo si no existe data/novedades.json (lo escribe Holgura cada noche). Se muestran las 4 primeras como tarjetas con foto.
+   Campos: fecha, titulo, enlace ('#seccion' o https://...), y opcionales foto (nombre de la imagen en assets/fotos, sin extensión) y problema (id del banco, abre el problema). */
 const NOVEDADES=[
- {fecha:'2026-12-10',titulo:'Estrenamos el sitio del curso',texto:'Preparciales, banco de problemas, calendario y la calculadora de tu nota final, en un solo lugar.',enlace:null},
- {fecha:'2026-12-10',titulo:'Preparciales 1 y 2 con simulacro cronometrado',texto:'Cada preparcial trae un simulacro de 90 minutos con problemas del banco y los criterios del curso.',enlace:'#preparciales'},
- {fecha:'2026-12-10',titulo:'Once problemas en el banco',texto:'Problemas por tema y por parcial. Márcalos como resueltos y mira cómo se enciende tu mapa de progreso.',enlace:'#banco'},
- {fecha:'2026-12-10',titulo:'Las fechas del semestre en tu celular',texto:'En Calendario puedes agregar las fechas clave a tu calendario con un solo archivo.',enlace:'#calendario'}];
+ {fecha:'2026-12-10',titulo:'Ya puedes practicar con los preparciales 1 y 2',enlace:'#preparciales',foto:'news-preparciales'},
+ {fecha:'2026-12-10',titulo:'Heladería Polar: planea seis meses de inventario',problema:'b03',foto:'news-heladeria'},
+ {fecha:'2026-12-10',titulo:'Una ruta de reparto que mejora con búsqueda local',problema:'b10',foto:'news-reparto'},
+ {fecha:'2026-12-10',titulo:'Así va el semestre, semana a semana',enlace:'#calendario',foto:'news-tablero'}];
 /* El error de la semana de ejemplo: se usa solo si no existe data/error_semana.json (lo arma Dina Mica, sin nombres). */
 const ERROR_EJ={semana:5,actividad:'Complementaria 5 · Patitas: inventarios y sensibilidad',titulo:'El balance de inventario que olvida el mes anterior',descripcion_html:'<p>Muchas entregas escribieron el inventario final como <i>I<sub>t</sub> = x<sub>t</sub> − d<sub>t</sub></i>, sin sumar lo que quedó del mes anterior. El modelo corre, pero cada mes empieza con la bodega vacía y el plan sale más caro de lo que es.</p>',cuantos_pct:41,ejercicio_html:'<p>Una tienda empieza enero con 20 unidades. Cada mes <i>t</i> produce <i>x<sub>t</sub></i> y vende <i>d<sub>t</sub></i>. Escribe la restricción de balance de inventario para todo mes <i>t</i>.</p>',pista_html:'<p>¿Qué hay en la bodega al empezar el mes <i>t</i>? Lo que quedó al final del mes <i>t</i> − 1.</p>',solucion_html:'<p><i>I<sub>t</sub> = I<sub>t−1</sub> + x<sub>t</sub> − d<sub>t</sub></i> para todo <i>t ∈ T</i>, con <i>I<sub>0</sub> = 20</i> e <i>I<sub>t</sub> ≥ 0</i>.</p>'};
 return{AGENTES_EJ,VISTA_EQUIPO,PARCIALES,BOOKINGS,IA_ACT,EN_QUE_VAMOS,TEMAS,P,EQUIPO,REGLAS,WEEKS,PREP,BUZON,BUZON_ANON,NOVEDADES,ERROR_EJ,EVAL,PROGRAMA,LINEA,IAQ,EJ,ATENCION,FOTOS,CIFRAS,AGENTES,SEMLBL,CAL,FECHAS,ADMINS};

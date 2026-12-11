@@ -7,7 +7,7 @@ const f2=x=>x==null||isNaN(x)?'—':(+x).toFixed(2).replace('.',',');
 const n1=x=>String(x).replace('.',',');
 const mean=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
-const VER='20261211a';
+const VER='20261211b';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)};
 const getJSON=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -39,19 +39,19 @@ function grpH(id,t,items){return`<div class="grp"><button type="button" class="g
 const GEN=[['objetivo','El objetivo','Para qué hacemos esto'],['integrantes','Integrantes','Profesores, asistentes y monitores'],['reglamento','Reglamento','Evaluación, reglas e IA'],['calendario','Calendario','Semanas, entregas y exámenes']];
 function navItems(){const r=ses&&ses.rol;
  if(!r)return'<a href="#inicio">Inicio</a>';
- if(r==='est')return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+'<a href="#preparciales">Preparciales</a><a href="#banco">Banco de problemas</a><a href="#resultados">Resultados</a>';
+ if(r==='est')return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+'<a href="#preparciales">Preparciales</a><a href="#banco">Banco de problemas</a><a href="#resultados">Calificaciones</a>';
  return'<a href="#inicio">Inicio</a>'+grpH(1,'Generalidades del curso',GEN)+grpH(2,'Acompañamiento',[['tablero','Tablero','Cómo va el semestre'],['seguimiento','Seguimiento','Busca un estudiante y mira su avance']])+grpH(3,'Banco de problemas',[['preparciales','Preparciales','Parciales anteriores y simulacros'],['banco','Banco de problemas','Problemas por tema, con criterios']])+'<a href="#agentes">Agentes</a>'}
 function setWho(){const r=ses&&ses.rol;
  document.body.classList.remove('r-none','r-est','r-prof','r-admin');document.body.classList.add('r-'+(r||'none'));document.body.classList.toggle('r-team',isTeam());
  $('#menu').innerHTML=navItems()+'<span class="who" id="who"></span>';const w=$('#who');
  if(!r){w.innerHTML=`<a class="btn-in" href="#ingresar">${ICO_U}<span>Ingresar</span></a>`}
  else{w.innerHTML=(r==='est'?`<span class="acct"><i>${ses.nombre?esc(iniN(ses.nombre)):ICO_U}</i><span><b>${esc(ses.nombre||'Estudiante')}</b><small>Código ${esc(ses.codigo||'')}</small></span></span>`:`<span class="acct prof"><i>${ICO_U}</i><span><b>${ROL[r]}</b><small>${r==='admin'?'Acceso completo':'Usuario '+esc(ses.u||'')}</small></span></span>`)+'<button class="out" id="out">Salir</button>';
-  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;KDRAFT=null;store.del('opti.ses');setWho();location.hash='#inicio';route()}}
+  $('#out').onclick=()=>{ses=null;profKey=null;PKRAW=null;EQ=null;KDRAFT=null;store.del('opti.ses');store.del('opti.rk');$('#resBody').innerHTML='';$('#rKey').value='';setWho();location.hash='#inicio';route()}}
  $('#abar').hidden=r!=='admin';document.body.classList.toggle('adm',r==='admin');
  $('#heroActs').innerHTML=!r?'<a class="btn gold" href="#ingresar">Ingresar al curso</a><a class="btn ghost" href="#ingresar" data-rolsel="prof">Soy del equipo docente</a>':r==='est'?'<a class="btn gold" href="#preparciales">Practicar para el parcial</a><a class="btn ghost" href="#objetivo">Ver el objetivo</a>':'<a class="btn gold" href="#tablero">Ver el tablero</a><a class="btn ghost" href="#agentes">Los agentes</a>';
  const L=a=>a.map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
  $('#ft2').innerHTML=r?'<b>Generalidades del curso</b>'+L(GEN.map(g=>['#'+g[0],g[1]]))+'<a href="assets/programa-IIND2501-2026-20.pdf" download>Programa del curso</a>':'<b>Ingreso</b><a href="#ingresar">Ingresar al curso</a><a href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Bloque Neón</a>';
- $('#ft3').innerHTML=!r?'':r==='est'?'<b>Estudiante</b>'+L([['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#resultados','Resultados']]):'<b>Equipo docente</b>'+L([['#tablero','Tablero'],['#seguimiento','Seguimiento'],['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#agentes','Agentes']]);
+ $('#ft3').innerHTML=!r?'':r==='est'?'<b>Estudiante</b>'+L([['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#resultados','Calificaciones']]):'<b>Equipo docente</b>'+L([['#tablero','Tablero'],['#seguimiento','Seguimiento'],['#preparciales','Preparciales'],['#banco','Banco de problemas'],['#agentes','Agentes']]);
  markNav()}
 function markNav(){const h='#'+(location.hash.slice(1)||'inicio');$$('.menu a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===h?'page':'false'));$$('.grp').forEach(g=>g.classList.toggle('cur',!!g.querySelector('a[aria-current=page]')))}
 function logEv(tipo,id){if(!ses||ses.rol!=='est')return;const l=store.get('opti.log')||[];l.push({t:Date.now(),tipo,id});store.set('opti.log',l.slice(-400))}
@@ -73,6 +73,17 @@ async function abrirSobre(env){const eph=await crypto.subtle.importKey('raw',ub6
  const bits=await crypto.subtle.deriveBits({name:'ECDH',public:eph},profKey,256);const hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode('opti-iind2501'),info:enc.encode('equipo')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(env.iv)},k,ub64(env.ct))))}
+const RK='opti.rk';
+function rkGet(){const r=store.get(RK);return r&&ses&&ses.rol==='est'&&r.c===ses.codigo?r.k:null}
+function misRes(auto){const est=!!(ses&&ses.rol==='est'&&ses.codigo);
+ $('#rCodL').hidden=est;$('#rCod').required=!est;if(est)$('#rCod').value=ses.codigo;$('#rRemL').hidden=!est;
+ $('#resSub').textContent=est?`La nota, los comentarios por criterio y la solución de cada intento del código ${ses.codigo}. La clave de tu hoja se pide solo la primera vez en este computador y se borra al cerrar sesión con «Salir».`:'Escribe el código y la clave de la hoja para ver la nota, los comentarios por criterio y la solución de cada intento.';
+ const k=est?rkGet():null;$('#resAsk').hidden=!!k;$('#resHave').hidden=!k;
+ if(k){$('#resHave').innerHTML=`Resultados del código <b>${esc(ses.codigo)}</b> con la clave guardada en este computador. <button type="button" class="lnk" id="rForget">Usar otra clave</button>`;if(auto!==false)verRes(ses.codigo,k,true)}}
+async function verRes(c,k,auto){const b=$('#resBody');b.textContent='Buscando…';try{const r=await abrirResultado(c,k);
+ if(r){showRes(r);if(!auto)logEv('resultados','');return true}
+ b.innerHTML=auto?'<div class="pan">Todavía no hay intentos calificados con tu código. Si entregaste hoy, vuelve después de la corrida de las 8:00 p. m.</div>':'<div class="pan">No hay resultados con esa clave. Revisa la clave que escribiste en tu hoja; si entregaste hoy, vuelve después de la corrida de las 8:00 p. m.</div>';return false}
+ catch(x){b.textContent='No se pudo abrir el resultado en este navegador.';return false}}
 async function abrirResultado(cod,key){const pw='opti|'+cod.trim()+'|'+key.trim();const id=hex(await crypto.subtle.digest('SHA-256',enc.encode(pw))).slice(0,24);const e=RES.find(r=>r.h===id);if(!e)return null;
  const k=await pbkdf(pw,enc.encode('opti-iind2501-'+id),200000,['decrypt']);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.ct))))}
 
@@ -89,12 +100,12 @@ function projCards(){const steps=['Enunciado','Entregas','Calificado','Cuestiona
  <ol class="stp">${steps.map((st,i)=>`<li class="${i<p.step?'ok':i===p.step&&p.step>0?'cur':''}"><i></i><span>${st}</span></li>`).join('')}</ol>
  <p class="ed">Cada estudiante recibe un cuestionario personalizado de 3 a 4 preguntas sobre su propio proyecto, con sus gráficas. Una pregunta por grupo sustenta las partes que van más allá de lo visto en clase.</p>
  <ul class="efe"><li>${icS('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/>')}En pareja</li><li>${icS('<path d="M6 3h8l4 4v14H6Z"/><path d="m10 12-2 2 2 2M14 12l2 2-2 2"/>')}Informe y código</li><li>${icS('<path d="M4 5h16v10H9l-5 4Z"/><path d="M10 8.5a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1"/><path d="M12 13.2v.3"/>')}Cuestionario personalizado</li></ul></div></article>`).join('')}
-const nw=(img,t,attr)=>{const a=attr.startsWith('href');return`<${a?'a':'button type="button"'} class="nw" ${attr}><span class="im"><img src="assets/fotos/${img}.webp" alt="" loading="lazy"></span><span class="bd"><b>${esc(t)}</b><span class="lm">Leer más</span></span></${a?'a':'button'}>`};
+const nw=(img,t,attr)=>{const a=attr.startsWith('href'),b=attr.startsWith('data-'),tg=a?'a':b?'button':'div';return`<${tg}${b?' type="button"':''} class="nw${a||b?'':' nl'}" ${attr}><span class="im"><img src="assets/fotos/${img}.webp" alt="" loading="lazy"></span><span class="bd"><b>${esc(t)}</b>${a||b?'<span class="lm">Leer más</span>':''}</span></${tg}>`};
 const semKeys=()=>Object.keys(O.EQUIPO).sort();
 function home(){
  const sp=semKeys().slice(-1)[0],C=O.CIFRAS||{};
  $('#statsHome').innerHTML=(isTeam()?[[C.estudiantes||0,'estudiantes en '+(C.semEst||'')],[RES_META.n||0,'intentos de preparciales calificados'],[P.length,'problemas en el banco'],[O.AGENTES.length,'agentes trabajando']]:[[O.PREP.length,'preparciales'],[P.length,'problemas en el banco'],[C.estudiantes||0,'estudiantes en '+(C.semEst||'')],[(O.EQUIPO[sp]||[]).filter(p=>p.g==='prof'&&!p.ph).length,'profesores en '+sp]]).map(([n,l])=>`<div><b data-to="${n}">${n}</b><span>${esc(l)}</span></div>`).join('');
- semana();novedades();errSemana();buzonA();if(ses&&ses.rol==='est')mapa();cuenta();reveal()}
+ semana();novedades();buzonA();if(ses&&ses.rol==='est')mapa();cuenta();reveal()}
 /* ---------- Fechas ---------- */
 const DMS=864e5;
 const fD=x=>{const[y,m,d]=String(x).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -112,16 +123,10 @@ function semData(){const C=O.CAL,ini=fD(C.inicio),tot=O.WEEKS.length,fin=new Dat
  if(wk&&!re)ent.unshift({nombre:(wk[2]==='comp'?'Complementaria: ':'')+wk[1],fecha:''});
  const px=O.FECHAS.find(f=>f[3]==='ex'&&fD(f[0])>=ref);
  return{sem:C.sem,n:re?C.receso:n,tot,re,tema:wk&&!re?wk[1]:'Semana de receso',ent,par:px?{nombre:px[2],fecha:px[0]}:null,ref,ej}}
-function semana(){const S=semData(),ex=O.FECHAS.filter(f=>f[3]==='ex').map(f=>{const c=Math.floor((fD(f[0])-fD(O.CAL.inicio))/DMS/7)+1;return[c>O.CAL.receso?c-1:c,f[2].replace('Examen ','')]});
- $('#wkKick').textContent='Esta semana · '+S.sem;
+function semana(){const S=semData();
  $('#wkT').textContent=S.re?'Semana de receso':'Semana '+S.n+' de '+S.tot;
- $('#wkMeta').textContent=S.ej?'Ejemplo con la semana '+S.n+' de '+S.sem+'. Se actualiza sola cuando empiece el próximo semestre.':(SEMANA?'Se actualiza cada noche desde Bloque Neón.':'Calculada con el calendario del curso.');
- $('#wkBar').innerHTML=Array.from({length:S.tot},(_,k)=>{const w=k+1,x=ex.find(e=>e[0]===w);return`<i class="${w<S.n||(S.re&&w<=S.n)?'d':w===S.n&&!S.re?'c':''}${x?' x':''}"${x?` data-l="${esc(x[1])}"`:''}></i>`}).join('');
- $('#wkTema').textContent=S.tema;const tm=O.WEEKS.find(x=>x[0]===S.n);
- $('#wkTemaS').textContent=S.re?'Sin clases. Buen momento para un preparcial.':tm&&tm[2]==='lab'?'Semana de laboratorio de implementación.':tm&&tm[2]==='proj'?'Semana de entrega de proyecto.':'Taller en la complementaria de esta semana.';
- $('#wkEnt').innerHTML=S.ent.length?S.ent.map(e=>`<li><span>${esc(e.nombre)}</span><em>${e.fecha?esc(fCorta(e.fecha)):'esta semana'}</em></li>`).join(''):'<li><span>Nada pendiente esta semana</span></li>';
- if(S.par&&S.par.fecha){const dd=Math.max(0,Math.round((fD(S.par.fecha)-S.ref)/DMS));$('#wkDias').innerHTML=dd===0?'Hoy':`${dd}<small>${dd===1?'día':'días'}</small>`;$('#wkPar').textContent=S.par.nombre+' · desde el '+fLarga(S.par.fecha)}
- else{$('#wkDias').textContent='—';$('#wkPar').textContent='No quedan parciales este semestre.'}}
+ $('#wkTema').textContent=S.re?'Sin clases':S.tema;
+ const m=$('#wkMeta');m.hidden=!S.ej;m.textContent=S.ej?'Ejemplo con la semana '+S.n+' de '+S.sem+'. Se actualiza sola cuando empiece el próximo semestre.':''}
 /* ---------- Mapa de progreso (problemas marcados como resueltos, en este computador) ---------- */
 const hecho=()=>store.get('opti.hecho')||[];
 const TCORTO=['Modelado lineal','Entero y binario','Inventarios','Método gráfico','Simplex','Dualidad','Búsqueda local','Prog. dinámica'];
@@ -150,11 +155,11 @@ function buzonA(){const u=O.BUZON_ANON,b=$('#bzGo');if(u){b.href=u;b.removeAttri
  else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.setAttribute('tabindex','-1');$('#bzNote').textContent='El formulario se abre al empezar el semestre.'}}
 /* ---------- Novedades (data/novedades.json, o las de respaldo) ---------- */
 let NOVS=null;
-function novedades(){const L=(NOVS&&NOVS.items&&NOVS.items.length?NOVS.items:O.NOVEDADES).slice(0,6);
- const ult=L.map(x=>x.fecha).sort().slice(-1)[0];
- $('#nvMeta').textContent=(NOVS?(isTeam()?'Las escribe Holgura cada noche desde Bloque Neón':'Se actualizan cada noche desde Bloque Neón'):'Novedades del sitio')+(ult?' · última del '+fLarga(ult):'');
- $('#newsHome').innerHTML=L.map(x=>{const d=fD(x.fecha),ext=x.enlace&&/^https?:/.test(x.enlace),inner=`<time datetime="${esc(x.fecha)}"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></time><div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto||'')}</p>${x.enlace?'<span class="lm">'+(ext?'Abrir enlace':'Ver más')+'</span>':''}</div>`;
-  return`<li>${x.enlace&&/^(https?:|#)/.test(x.enlace)?`<a href="${esc(x.enlace)}"${ext?' target="_blank" rel="noopener"':''}>${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}
+const NVF={preparciales:'news-preparciales',banco:'news-heladeria',calendario:'news-tablero',tablero:'news-tablero',resultados:'hero-resultados',reglamento:'hero-reglamento',integrantes:'hero-integrantes',objetivo:'tile-banco'},NVR=['news-preparciales','news-heladeria','news-reparto','news-tablero'];
+function novedades(){const L=(NOVS&&NOVS.items&&NOVS.items.length?NOVS.items:O.NOVEDADES).slice(0,4);
+ $('#newsHome').innerHTML=L.map((x,k)=>{const en=String(x.enlace||''),pr=x.problema&&byId(x.problema)?x.problema:'',ext=/^https?:/.test(en);
+  const img=/^[\w-]+$/.test(x.foto||'')?x.foto:pr&&O.FOTOS[pr]?O.FOTOS[pr]:NVF[en.replace(/^#/,'').split(/[/?]/)[0]]||NVR[k%NVR.length];
+  return nw(img,x.titulo,pr?`data-try="${esc(pr)}"`:/^(https?:|#)/.test(en)?`href="${esc(en)}"${ext?' target="_blank" rel="noopener"':''}`:'')}).join('')}
 /* Contadores que suben al aparecer */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ioC='IntersectionObserver' in window&&!calm?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ioC.unobserve(e.target);const el=e.target,to=+el.dataset.to,t0=performance.now(),dur=1700;
@@ -170,8 +175,9 @@ function rumbo(){const E=O.EN_QUE_VAMOS;if(!E||!$('#rm'))return;const n=E.items.
 
 /* ---------- Integrantes ---------- */
 let sem=semKeys().slice(-1)[0];
-const GRP=[[['prof'],'Profesores','teal'],[['asis'],'Asistentes graduados','white'],[['mon'],'Monitores','gray']];
-const GTX={asis:['Llevan el trabajo asistido','Dirigen las complementarias, diseñan y califican los entrenamientos y responden tus dudas en su sección.','asistente graduado','asistentes graduados'],mon:['Te acompañan en la complementaria','Apoyan las complementarias, resuelven dudas y preparan los simulacros de parcial.','monitor','monitores']};
+const GRP=[[['prof'],'Profesores','teal'],[['asis','mon'],'Asistentes y monitores','white']];
+const GPH={prof:['profesor','profesores'],asis:['asistente graduado','asistentes graduados'],mon:['monitor','monitores']};
+const phTxt=ph=>{const c={};ph.forEach(([p])=>c[p.g]=(c[p.g]||0)+1);const xs=Object.keys(c).map(g=>c[g]+' '+(GPH[g]||[g,g])[c[g]===1?0:1]);return xs.length>1?xs.slice(0,-1).join(', ')+' y '+xs.slice(-1):xs[0]};
 const iniN=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
 const icoMail='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
 const full=p=>{if(p&&p.ref&&!p.cv){const o=(O.EQUIPO[p.ref[0]]||[]).find(x=>x.n===p.ref[1]);if(o)return{...p,cv:o.cv,t:p.t||o.t}}return p};
@@ -181,10 +187,9 @@ function team(){const ks=semKeys();$('#semSeg').innerHTML=[...ks].reverse().map(
   const ln=p.g==='prof'?p.mag:p.cs,tx=p.g==='prof'?p.ar:p.d;
   return`<button type="button" class="mc" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver más')}"><span class="ph">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="ov"><b class="nm">${esc(p.n)}</b><span class="rl">${esc(p.r)}</span><span class="mx"><span>${ln?`<span class="mg">${esc(ln)}</span>`:''}${tx?`<span class="ds">${esc(tx)}</span>`:''}${p.e?`<span class="em">${icoMail}${esc(p.e)}</span>`:''}<span class="vm">Ver más</span></span></span></span></button>`};
  const pp=(p,i)=>`<button type="button" class="pp" data-pi="${i}" style="--c:${esc(p.c)}" aria-label="${esc(p.n+', '+p.r+'. Ver perfil')}"><span class="av">${p.f?`<img src="${esc(p.f)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ini">${esc(iniN(p.n))}</span></span><span class="pb"><b>${esc(p.n)}</b><span class="pr${p.r==='Doble monitor'?' dm':''}">${esc(p.r)}</span>${p.cs?`<span class="ps">${esc(p.cs)}</span>`:''}${p.e?`<span class="pe">${icoMail}${esc(p.e)}</span>`:''}</span><span class="pv">Ver perfil</span></button>`;
- $('#teamWrap').innerHTML=GRP.map(([gs,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>gs.includes(p.g));if(!ps.length)return'';
-  if(gs[0]==='prof')return`<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg">${ps.map(([p,i])=>card(p,i)).join('')}</div></div></section>`;
-  const X=GTX[gs[0]],ok=ps.filter(([p])=>!p.ph),ph=ps.length-ok.length;
-  return`<section class="band ${cl} tg2"><div class="in rg2"><div class="rgh"><span class="ch3">${t}</span><h2>${X[0]}</h2><p>${X[1]}</p><span class="rgn"><b>${ps.length}</b>${ps.length===1?X[2]:X[3]}${ph?` · ${ph} por confirmar`:''}</span></div><div class="pcg">${ok.map(([p,i])=>pp(p,i)).join('')}${ph?`<div class="pp ph"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="pb"><b>${ph} ${ph===1?X[2]:X[3]} por confirmar</b><span class="ps">Sus nombres aparecen aquí cuando el equipo los confirme.</span></span></div>`:''}</div></div></section>`}).join('');
+ $('#teamWrap').innerHTML=GRP.map(([gs,t,cl])=>{const ps=L.map((p,i)=>[p,i]).filter(([p])=>gs.includes(p.g));if(!ps.length)return'';const ok=ps.filter(([p])=>!p.ph),ph=ps.filter(([p])=>p.ph);
+  const phc=ph.length?`<div class="mc ph0" role="img" aria-label="${esc(phTxt(ph))} por confirmar"><span class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="ov"><b class="nm">Por confirmar</b><span class="rl">${esc(phTxt(ph))}</span></span></div>`:'';
+  return`<section class="band ${cl} tg"><div class="in"><h2 class="h2">${t}</h2><div class="mcg">${ok.map(([p,i])=>card(p,i)).join('')}${phc}</div></div></section>`}).join('');
  reveal()}
 let pdLast=null;
 function openPerfil(i){const p=full(O.EQUIPO[sem][i]);if(!p||p.ph)return;pdLast=document.activeElement;const d=$('#pDlg');d.style.setProperty('--c',p.c);
@@ -240,17 +245,13 @@ const ICK='<path d="m6 12.5 4 4 8-9"/>',ICX='<path d="M7 7l10 10M17 7 7 17"/>';
 function ia(){const A=O.IA_ACT||[];$('#iaSeg').innerHTML=A.map((a,i)=>`<button aria-pressed="${i===iaS}" data-ias="${i}">${esc(a[0])}</button>`).join('');const a=A[iaS];if(!a)return;
  $('#iaw').innerHTML=`<div class="iac si"><h3><i>${icS(ICK)}</i>Se vale</h3><ul>${a[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="iac no"><h3><i>${icS(ICX)}</i>No se vale</h3><ul>${a[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
  $('#iaw').style.animation='none';void $('#iaw').offsetWidth;$('#iaw').style.animation=''}
-function reglamento(){pie();linea();rtab();ia();atencion();
+function reglamento(){pie();linea();ia();atencion();
  $('#facts').innerHTML=[['3,00','nota mínima para aprobar el curso'],['1,50 a 5,00','escala de la nota final, con dos decimales'],['Sobre 4,0','si entregas hasta 2 horas tarde; después ya no se recibe']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  const G=O.PROGRAMA||{};if(G.pdf){$('#dlProg').href=G.pdf;$('#dlNote').textContent=`Programa ${G.sem} · PDF · ${G.kb} KB`}
  reveal()}
 function atencion(){const B=O.BOOKINGS,A=O.ATENCION||[],g=k=>A.find(x=>x[2]===k)||['','',''];const mailL=t=>esc(t).replace(/([\w.]+@[\w.]+\.\w+)/,'<a href="mailto:$1">$1</a>');
- const slots=[[0,1],[0,3],[1,0],[1,2],[2,1],[2,4],[3,3],[4,0],[4,2]],on=[[1,2],[3,3]];
- const cal=`<svg class="atcal" viewBox="0 0 220 132" aria-hidden="true">${['L','M','M','J','V'].map((dd,c)=>`<text x="${22+c*44}" y="14">${dd}</text>`).join('')}${slots.map(([c,r])=>{const o=on.some(x=>x[0]===c&&x[1]===r);return`<rect x="${4+c*44}" y="${24+r*21}" width="36" height="15" rx="3" class="${o?'o':''}"/>`}).join('')}</svg>`;
- $('#atw').innerHTML=`<div class="atB"><span class="ch3">${esc(g('cal')[0])}</span><h3>Reserva una franja corta con alguien del equipo</h3><p>${esc(g('cal')[1])} Llega con tu duda concreta y, si puedes, con lo que ya intentaste.</p>${B?`<a class="btn gold" href="${esc(B)}" target="_blank" rel="noopener">Reservar en Bookings</a>`:'<span class="btn gold off" aria-disabled="true">Reservar en Bookings</span><p class="note">El enlace de Bookings se publica aquí al empezar el semestre.</p>'}${cal}</div>
- <div class="atS"><div class="atc"><i>${icS(ICA.mail)}</i><div><h3>${esc(g('mail')[0])}</h3><p>${mailL(g('mail')[1])}</p></div></div><div class="atc"><i>${icS(ICA.doc)}</i><div><h3>${esc(g('doc')[0])}</h3><p>${esc(g('doc')[1])}</p><a class="more" href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Abrir Bloque Neón</a></div></div></div>`;
- const strip=(n,hab)=>{const ds=['L','M','M','J','V','S','D'];let o='<span class="d0">Día 0</span>',c=0,k=hab?3:0;while(c<n){const wd=ds[(k+1)%7];const we=hab&&(wd==='S'||wd==='D');o+=`<span class="${we?'we':'on'}">${we?wd:++c}</span>`;k++}return`<div class="strip">${o}</div>`};
- $('#atP').innerHTML=A.filter(x=>x[3]).map(([t,dd,ic,n,u])=>`<div class="atq"><div class="atqh"><b>${esc(n)}</b><span>${esc(u)}</span></div><h4>${esc(t)}</h4>${strip(+n,/hábiles/.test(u))}<p>${esc(dd)}</p></div>`).join('')}
+ $('#atw').innerHTML=`<div class="at5h"><figure class="at5f"><img src="assets/fotos/prob-b02.webp" alt="" loading="lazy"></figure><h3>${esc(g('cal')[0])}</h3><p>${esc(g('cal')[1])} Llega con tu duda concreta y, si puedes, con lo que ya intentaste.</p>${B?`<a class="btn line" href="${esc(B)}" target="_blank" rel="noopener">Reservar en Bookings</a>`:'<p class="note">El enlace para reservar se publica aquí al empezar el semestre.</p>'}</div>
+ <dl class="at5l"><div><dt>${esc(g('mail')[0])}</dt><dd>${mailL(g('mail')[1])}</dd></div><div><dt>${esc(g('doc')[0])}</dt><dd>${esc(g('doc')[1])} <a href="https://bloqueneon.uniandes.edu.co/" target="_blank" rel="noopener">Abrir Bloque Neón</a></dd></div>${A.filter(x=>x[3]).map(([t,dd,ic,n,u])=>`<div><dt>${esc(t)}</dt><dd><b>${esc(n)} ${esc(u)}</b>${esc(dd)}</dd></div>`).join('')}</dl>`}
 const ICA={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',doc:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'};
 
 /* ---------- Resultados: calculadora de nota ---------- */
@@ -327,7 +328,7 @@ function closeP(){if($('#dlg').hidden)return;$('#dlg').hidden=true;clearInterval
 function myLog(){const l=(store.get('opti.log')||[]).filter(e=>e.tipo.startsWith('cerrar'));if(!l.length){$('#myLog').innerHTML='<p class="note">Aún no has abierto problemas.</p>';return}
  const by={};l.forEach(e=>{const m=+e.tipo.split(':')[1]||0;(by[e.id]=by[e.id]||{n:0,m:0,t:0});by[e.id].n++;by[e.id].m+=m;by[e.id].t=Math.max(by[e.id].t,e.t)});
  $('#myLog').innerHTML=`<div class="scroll"><table><thead><tr><th>Problema</th><th>Veces</th><th>Minutos</th><th>Última vez</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>b[1].t-a[1].t).map(([id,v])=>`<tr><td>${esc((byId(id)||{}).t||id)}</td><td class="num">${v.n}</td><td class="num">${v.m}</td><td>${esc(new Date(v.t).toLocaleDateString('es-CO'))}</td></tr>`).join('')}</tbody></table></div>`}
-function showRes(list){$('#resBody').innerHTML=`<p><b>${list.length}</b> intentos calificados · promedio <b>${f2(list.reduce((a,r)=>a+r.nota,0)/list.length)}</b></p>`+list.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>{const p=byId(r.prob);return`<article class="pan" style="margin-bottom:20px"><h3>${esc(p?p.t:r.prob)} <span class="note">· ${esc(r.fecha)}</span></h3>
+function showRes(list){$('#resBody').innerHTML=`<p><b>${list.length}</b> ${list.length===1?'intento calificado':'intentos calificados'} · promedio <b>${f2(list.reduce((a,r)=>a+r.nota,0)/list.length)}</b></p>`+list.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(r=>{const p=byId(r.prob);return`<article class="pan" style="margin-bottom:20px"><h3>${esc(p?p.t:r.prob)} <span class="note">· ${esc(r.fecha)}</span></h3>
  <div class="big" style="color:${r.nota>=4?'var(--t)':r.nota>=3?'#b07a00':'var(--lo)'};margin:8px 0 12px">${f2(r.nota)} <small style="font-size:18px;color:var(--soft)">/ 5,0</small></div>
  <div class="scroll"><table><thead><tr><th>Criterio</th><th>Puntos</th><th>Comentario</th></tr></thead><tbody>${r.cr.map(c=>`<tr><td>${esc(c[0])}</td><td class="num">${f2(c[1])} / ${f2(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('')}</tbody></table></div>
  <p><b>Lo mejor:</b> ${esc(r.fortaleza)}</p><p><b>Para mejorar:</b> ${esc(r.mejorar)}</p>${r.sol?`<details><summary>Ver solución de referencia</summary><div class="sol">${esc(r.sol)}</div></details>`:''}</article>`}).join('')}
@@ -473,7 +474,7 @@ function route(){let v=(location.hash||'#inicio').slice(1);
  if(v==='ingresar'){$('#gateKick').textContent=pending?'Ingresa para ver esta sección':'Ingreso';setRol(pending==='seguimiento'||pending==='tablero'||pending==='agentes'?'prof':pending==='configurar'?'admin':'');if(matchMedia('(min-width:861px)').matches)setTimeout(()=>$('#gId').focus({preventScroll:true}),80)}
  window.scrollTo(0,0);
  if(v==='configurar')claves();
- if(v==='tablero')tablero();if(v==='resultados')calcOut();if(v==='preparciales')myLog();if(v==='seguimiento')seguimiento();if(v==='calendario')calendario();if(v==='inicio')home();reveal();
+ if(v==='tablero')tablero();if(v==='resultados')calcOut();if(v==='preparciales'){myLog();misRes()}if(v==='seguimiento')seguimiento();if(v==='calendario')calendario();if(v==='inicio')home();reveal();
  if(location.hash.slice(1)!==v&&history.replaceState)history.replaceState(null,'','#'+v);
  if(ses&&ses.rol==='est'&&sec.hasAttribute('data-auth'))logEv('ver',v)}
 function after(){setWho();const go=pending||'inicio';pending=null;if(location.hash==='#'+go)route();else location.hash='#'+go}
@@ -535,23 +536,24 @@ $('#fCfg').addEventListener('submit',async e=>{e.preventDefault();const u=normTx
 $('#cCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#cJson').textContent);toast('Copiado')}catch(e){toast('Selecciona el texto y cópialo')}});
 $('#cDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#cJson').textContent],{type:'application/json'}));a.download='llave.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 $('#sgF').addEventListener('submit',e=>{e.preventDefault();const q=$('#sgQ').value.trim();const u=O.VISTA_EQUIPO;if(!u)return;window.open(u+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener');$('#sgN').textContent='Abrimos la vista privada del equipo'+(q?' para buscar «'+q+'»':'')+'. Si no te abre, pídele a quien administra el sitio que te la comparta.'});
-$('#resF').addEventListener('submit',async e=>{e.preventDefault();const b=$('#resBody');b.textContent='Buscando…';try{const r=await abrirResultado($('#rCod').value,$('#rKey').value);if(r){showRes(r);logEv('resultados','')}else b.innerHTML='<div class="pan">No hay resultados con ese código y esa clave. Revisa la clave de tu hoja; si entregaste hoy, vuelve después de la corrida de las 8:00 p. m.</div>'}catch(x){b.textContent='No se pudo abrir el resultado en este navegador.'}});
+$('#resF').addEventListener('submit',async e=>{e.preventDefault();const est=!!(ses&&ses.rol==='est'&&ses.codigo),c=est?ses.codigo:$('#rCod').value.trim(),k=$('#rKey').value.trim();const ok=await verRes(c,k,false);if(ok&&est&&$('#rRem').checked){store.set(RK,{c,k});$('#rKey').value='';misRes(false)}});
+$('#misres').addEventListener('click',e=>{if(e.target.closest('#rForget')){store.del(RK);$('#resBody').innerHTML='';misRes();$('#rKey').focus()}});
 window.addEventListener('hashchange',route);
 
 /* ---------- Arranque ---------- */
 if(isTeam()){ses=null;store.del('opti.ses')} /* la clave del equipo se pide en cada visita */
-if(ses&&ses.rol==='est'&&ses.codigo)$('#rCod').value=ses.codigo;
+misRes(false);
 setRol('est');
 $('#buzon').innerHTML=how();
 home();team();reglamento();rumbo();agentes();calc();prepR();banco();setWho();route();
 /* Datos que Holgura actualiza: se vuelven a leer solos, sin recargar la página */
 let llaveVez=false;
-function cargarDatos(){return Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),llaveVez?Promise.resolve(null):getJSON('data/llave.json'),getJSON('data/semana.json'),getJSON('data/novedades.json'),getJSON('data/error_semana.json'),getJSON('data/agentes.json')]).then(([t,r,k,sm,nv,er,ag])=>{
- if(sm&&sm.semana)SEMANA=sm;if(nv&&nv.items)NOVS=nv;if(er&&er.titulo)ERRS=er;if(ag&&ag.agentes)AGJ=ag;
+function cargarDatos(){return Promise.all([getJSON('data/tablero.json'),getJSON('data/resultados.json'),llaveVez?Promise.resolve(null):getJSON('data/llave.json'),getJSON('data/semana.json'),getJSON('data/novedades.json'),getJSON('data/agentes.json')]).then(([t,r,k,sm,nv,ag])=>{
+ if(sm&&sm.semana)SEMANA=sm;if(nv&&nv.items)NOVS=nv;if(ag&&ag.agentes)AGJ=ag;
  if(t&&t.acts){T=t;A=Math.max(0,T.acts.map(a=>a.done).lastIndexOf(true));if(!$('#v-tablero').hidden)tablero()}
  if(r){RES=r.res||[];RES_META=r.meta||{}}
- $('#resMeta').textContent=RES_META.corrida?`Última corrida: ${RES_META.corrida} · ${RES_META.n} intentos calificados.${RES_META.demo?` Para probar: código ${RES_META.demo[0]}, clave ${RES_META.demo[1]}.`:''}`:'Aún no hay corridas.';
- if(!$('#v-inicio').hidden)home();if(!$('#v-agentes').hidden)bitacora();
+ $('#resMeta').textContent=RES_META.corrida?`Última corrida: ${RES_META.corrida} · ${RES_META.n} intentos calificados.${RES_META.demo&&isTeam()?` Para probar: código ${RES_META.demo[0]}, clave ${RES_META.demo[1]}.`:''}`:'Aún no hay corridas.';
+ if(!$('#v-inicio').hidden)home();if(!$('#v-agentes').hidden)bitacora();if(!$('#v-preparciales').hidden)misRes();
  if(!llaveVez){llaveVez=true;if(k&&k.pub&&k.usuarios)LLAVE=k;llaveLista=true;$('#noKey').hidden=!!LLAVE||$('#gRol').value==='est';if(location.hash==='#configurar')route()}})}
 cargarDatos();
 /* Versión del sitio: si se publicó una nueva, se carga sola una vez (sin forzar recarga a mano) */
